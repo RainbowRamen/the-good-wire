@@ -3,6 +3,7 @@ import type { Story } from '../../shared/types.ts';
 import { prepare, type Prefs, type RankContext } from '../../shared/rank.ts';
 import { groupStories, type StoryGroup } from '../../shared/group.ts';
 import { findTown } from '../../shared/places.ts';
+import { buildDigest } from '../../shared/digest.ts';
 import { outlets } from './state.svelte.ts';
 
 export function ctxFor(prefs: Prefs): RankContext {
@@ -29,3 +30,19 @@ export function goodGroups(sources: Story[], nzAndLocal: Story[], prefs: Prefs, 
 export function groupOnly(stories: Story[]): StoryGroup[] {
   return groupStories(stories).sort((a, b) => b.published - a.published);
 }
+
+/** Today's digest, built the same way wherever it's needed (Today and the desktop column). */
+export function homeDigest(h: { nz: Story[]; local: Story[]; world: Story[]; goodnews: Story[] }, prefs: Prefs) {
+  return buildDigest({
+    nz: rank(h.nz, prefs),
+    local: localGroups(h.local, prefs),
+    world: rank(h.world, prefs),
+    good: goodGroups(h.goodnews, [...h.nz, ...h.local], prefs),
+  });
+}
+
+/** Leaves out stories already shown in the digest, so nothing appears twice on Today. */
+export function without(groups: StoryGroup[], shown: Set<string>): StoryGroup[] {
+  return groups.filter((g) => !g.stories.some((s) => shown.has(s.id)));
+}
+export const digestIds = (items: { group: StoryGroup }[]) => new Set(items.flatMap((i) => i.group.stories.map((s) => s.id)));

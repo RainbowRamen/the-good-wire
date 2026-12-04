@@ -7,39 +7,41 @@
 
   let { items }: { items: DigestItem[] } = $props();
   let open = $state(digestOpenByDefault(new Date()));
+  const partOfDay = () => { const h = new Date().getHours(); return h < 12 ? 'This morning' : h < 17 ? 'This afternoon' : 'This evening'; };
 </script>
 
 {#if items.length}
   <section class="digest" aria-labelledby="digest-h">
     <button class="head" onclick={() => (open = !open)} aria-expanded={open}>
-      <span id="digest-h">{new Date().getHours() < 12 ? 'Morning digest' : 'Today in brief'} · {items.length} things</span>
+      <span id="digest-h">{partOfDay()}</span>
       <span class="chev" class:open><Icon name="chevron-down" size={18} /></span>
     </button>
     {#if open}
-      <ol>
+      <ul>
         {#each items as it (it.group.id)}
           <li>
-            <span class="label">{it.label}</span>
             <a href={it.group.lead.url} target="_blank" rel="noopener noreferrer">{it.group.lead.title}</a>
-            <span class="src">{outletName(it.group.lead.outlet)}</span>
+            <span class="src"><span class="o">{outletName(it.group.lead.outlet)}</span><span class="label">{it.label}</span></span>
           </li>
         {/each}
-      </ol>
+      </ul>
     {/if}
   </section>
 {/if}
 
 <style>
-  .digest { background: var(--bg2); border-radius: var(--radius); padding: 4px 16px 6px; margin-top: 8px; }
-  .head { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 44px; font-size: 13px; font-weight: 650; color: var(--label2); text-transform: uppercase; letter-spacing: 0.05em; }
+  .digest { background: var(--bg2); border-radius: var(--radius); padding: var(--s1) var(--s4) var(--s2); margin-top: var(--s2); }
+  .head { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 48px; font-family: var(--serif); font-size: calc(19rem / 17); font-weight: 700; color: var(--label); text-align: left; }
+  .chev { color: var(--label3); }
   .chev { display: inline-flex; transition: transform 0.2s; transform: rotate(-90deg); }
   .chev.open { transform: none; }
-  ol { margin: 0 0 8px; padding: 0; list-style: none; counter-reset: d; }
-  li { counter-increment: d; display: grid; grid-template-columns: 22px 1fr; column-gap: 6px; padding: 7px 0; border-top: 1px solid var(--sep); font-size: 16px; line-height: 1.32; }
-  li::before { content: counter(d); grid-row: span 3; color: var(--label3); font-variant-numeric: tabular-nums; font-weight: 650; }
-  .label { font-size: 12px; font-weight: 650; color: var(--tint); text-transform: uppercase; letter-spacing: 0.04em; }
-  a { font-weight: 550; }
-  a:hover { text-decoration: underline; }
-  .src { font-size: 13px; color: var(--label3); }
-  @media (min-width: 1100px) { ol { columns: 2; column-gap: 32px; } li { break-inside: avoid; } }
+  /* Not a sequence, so no numbers; the section name sits in the details line, not above the headline. */
+  ul { margin: 0 0 var(--s2); padding: 0; list-style: none; }
+  li { display: grid; gap: 2px; padding: var(--s3) 0; border-top: 1px solid var(--sep); }
+  .label { color: var(--tint); font-weight: 500; }
+  a { font-family: var(--serif); font-size: calc(17rem / 17); line-height: 1.3; font-weight: 500; text-wrap: balance; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .src { display: flex; flex-wrap: wrap; gap: var(--s3); font-size: var(--meta); color: var(--label3); }
+  .o { color: var(--label2); font-weight: 500; }
+  @media (min-width: 1100px) { ul { columns: 2; column-gap: var(--s7); } li { break-inside: avoid; } }
 </style>

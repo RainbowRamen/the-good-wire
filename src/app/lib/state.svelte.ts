@@ -30,7 +30,7 @@ export const app = $state({
   route: location.hash.replace(/^#\/?/, '') || 'today',
   status: null as StatusInfo | null,
   alerts: [] as Alert[],
-  toast: null as string | null,
+  toast: null as null | { msg: string; undo?: () => void },
   sheet: null as null | { stories: Story[] },
   refreshing: false,
   dataVersion: 0, // bumps when new news arrives, so pages reload
@@ -58,15 +58,23 @@ export function isSaved(id: string) {
 }
 export function toggleSaved(story: Story) {
   const i = app.saved.findIndex((s) => s.story.id === story.id);
-  if (i >= 0) { app.saved.splice(i, 1); toast('Removed from Saved'); }
+  if (i >= 0) {
+    const [item] = app.saved.splice(i, 1);
+    toast('Removed from Saved', () => app.saved.splice(Math.min(i, app.saved.length), 0, item));
+  }
   else { app.saved.unshift({ story: $state.snapshot(story) as Story, savedAt: Date.now() }); toast('Saved for later'); }
 }
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
-export function toast(msg: string) {
-  app.toast = msg;
+/** A short message at the bottom of the screen. With `undo`, it shows an Undo button for 5 seconds. */
+export function toast(msg: string, undo?: () => void) {
+  app.toast = { msg, undo };
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (app.toast = null), 3200);
+  toastTimer = setTimeout(() => (app.toast = null), undo ? 5000 : 3200);
+}
+export function undoToast() {
+  app.toast?.undo?.();
+  app.toast = null;
 }
 
 export function openSheet(stories: Story[]) {

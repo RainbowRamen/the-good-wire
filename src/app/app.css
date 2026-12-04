@@ -3,17 +3,23 @@
 :root {
   color-scheme: light dark;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Headlines: Apple's New York serif, Georgia elsewhere (design-system/the-good-wire/MASTER.md §3). */
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --meta: calc(14rem / 17);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px; --s8: 48px;
   --bg: #ffffff;
   --bg2: #f2f2f7;
   --bg3: #e9e9ee;
   --card: #ffffff;
   --label: #111113;
   --label2: #5b5b61;        /* secondary text, 7:1 on white */
-  --label3: #6e6e74;        /* tertiary text, 4.9:1 on white */
+  --label3: #636369;        /* tertiary text, 6.0:1 on white, 5.4:1 on --bg2 */
   --sep: rgba(60, 60, 67, 0.2);
   --tint: #0064d2;
   --tint-bg: #e8f1fd;
-  --green: #1f8a3a;
+  --fill: #0064d2;          /* filled buttons with white text, 5.6:1 */
+  --switch-on: #248a3d;     /* iOS-style switch, white knob 4.4:1 */
+  --green: #18712f;         /* 5.4:1 on --green-bg */
   --green-bg: #e8f5ec;
   --orange: #a35200;
   --orange-bg: #fff2e0;
@@ -25,7 +31,7 @@
   --lean-left: #9b2c2c; --lean-left-bg: #fdeaea;
   --lean-centre: #45454d; --lean-centre-bg: #ececf1;
   --lean-right: #1f4f99; --lean-right-bg: #e6eefb;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.06); /* floating layers only */
   --radius: 14px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -43,6 +49,8 @@
     --sep: rgba(84, 84, 88, 0.65);
     --tint: #4ea1ff;
     --tint-bg: #0f2a4a;
+    --fill: #1868c4;        /* white text 5.5:1 (the lighter tint failed at 2.7:1) */
+    --switch-on: #30d158;
     --green: #4cd479;
     --green-bg: #12301c;
     --orange: #ffb35c;
@@ -60,11 +68,17 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Text size follows the device. 1rem is 17 px at the default size, so sizes are written as
+   calc(Nrem / 17), where N is the size in px at the default. On iPhone and iPad the root
+   follows Settings › Display & Brightness › Text Size (and Larger Text). */
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html { font: -apple-system-body; }
+}
 body {
   margin: 0;
   font-family: var(--font);
-  font-size: 17px;
+  font-size: 1rem;
   line-height: 1.4;
   color: var(--label);
   background: var(--bg);
@@ -72,26 +86,41 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 a { color: inherit; text-decoration: none; }
+a, button, input, select, label { touch-action: manipulation; }
+/* Tap feedback straight away (the grey tap flash is turned off above). */
+a:active, button:not(:disabled):active { opacity: 0.6; }
+a:hover { text-decoration-color: currentColor; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 input, select { font: inherit; color: inherit; }
 img { display: block; max-width: 100%; }
 :focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; border-radius: 6px; }
+/* Browser surfaces carry the palette too. */
+::selection { background: color-mix(in srgb, var(--tint) 28%, transparent); }
+html { caret-color: var(--tint); accent-color: var(--tint); scrollbar-color: color-mix(in srgb, var(--label3) 55%, transparent) transparent; }
+a.inline { color: var(--tint); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .num { font-variant-numeric: tabular-nums; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.large-title { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: 0.01em; margin: 6px 0 0; }
-.subhead { font-size: 15px; color: var(--label2); }
-.footnote { font-size: 13px; color: var(--label3); }
-.section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 28px 0 6px; gap: 12px; }
-.section-head h2 { font-size: 22px; line-height: 1.2; margin: 0; font-weight: 700; }
-.section-head a, .link { color: var(--tint); font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
+.large-title { font-family: var(--serif); font-size: calc(34rem / 17); line-height: 1.12; font-weight: 700; letter-spacing: -0.005em; margin: 6px 0 0; text-wrap: balance; }
+.headline { font-family: var(--serif); text-wrap: balance; }
+.subhead { font-size: calc(15rem / 17); color: var(--label2); }
+.footnote { font-size: calc(13rem / 17); color: var(--label3); }
+/* Group labels: sentence case, never all caps (design-plan.md). */
+.group-label { font-size: calc(15rem / 17); font-weight: 600; color: var(--label2); margin: var(--s7) var(--s1) var(--s2); letter-spacing: 0; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin: var(--s7) 0 var(--s1); gap: var(--s3); }
+.section-head h2 { font-family: var(--serif); font-size: calc(22rem / 17); line-height: 1.2; margin: 0; font-weight: 700; text-wrap: balance; }
+.section-head a, .link { color: var(--tint); font-size: calc(15rem / 17); min-height: 44px; display: inline-flex; align-items: center; }
 
 .chip-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
 .chip-row::-webkit-scrollbar { display: none; }
-.chip { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--sep); background: var(--card); font-size: 15px; color: var(--label2); display: inline-flex; align-items: center; }
+.chip { position: relative; flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--sep); background: var(--card); font-size: calc(15rem / 17); color: var(--label2); display: inline-flex; align-items: center; }
+.chip::after { content: ''; position: absolute; inset: -4px 0; } /* 44 px tap area */
+.chip:hover { border-color: var(--label3); color: var(--label); }
+.section-head a:hover, .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.chip-row.wrap { flex-wrap: wrap; overflow: visible; }
 .chip[aria-pressed="true"] { background: var(--label); color: var(--bg); border-color: var(--label); font-weight: 600; }
 
-.empty { padding: 32px 8px; text-align: center; color: var(--label2); font-size: 15px; }
+.empty { padding: 32px 8px; text-align: center; color: var(--label2); font-size: calc(15rem / 17); }
 .card { background: var(--bg2); border-radius: var(--radius); padding: 14px 16px; }
 
 @media (prefers-reduced-motion: reduce) {

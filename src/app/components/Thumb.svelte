@@ -7,11 +7,14 @@
   let failed = $state(false);
   const hue = $derived(outletHue(outlet));
   const name = $derived(outletName(outlet));
+  // Intrinsic size hints (the box itself is fixed by CSS), so nothing jumps while photos load.
+  const dims = $derived(size === 'small' ? [88, 88] : size === 'large' ? [1600, 900] : [1200, 800]);
 </script>
 
-<div class="thumb {size}" class:noimg={!src || failed} style="--hue:{hue}">
+<!-- Only a story with no photo at all gets the short band; a photo that fails keeps its space (no jump). -->
+<div class="thumb {size}" class:noimg={!src} style="--hue:{hue}">
   {#if src && !failed}
-    <img {src} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror={() => (failed = true)} />
+    <img {src} alt="" width={dims[0]} height={dims[1]} loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror={() => (failed = true)} />
   {:else}
     <span class="fallback" aria-hidden="true">{size === 'small' ? initials(name) : name}</span>
   {/if}
@@ -26,8 +29,8 @@
   .large.noimg { aspect-ratio: 4 / 1; }
   .tile { width: 100%; aspect-ratio: 3 / 2; border-radius: 12px; }
   img { width: 100%; height: 100%; object-fit: cover; }
-  .fallback { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 8px 10px; font-weight: 700; font-size: 13px; line-height: 1.15;
+  .fallback { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 8px 10px; font-weight: 700; font-size: calc(13rem / 17); line-height: 1.15;
     color: hsl(var(--hue) 35% 30%); letter-spacing: 0.01em; }
-  .large .fallback, .tile .fallback { font-size: 17px; padding: 14px 16px; }
+  .large .fallback, .tile .fallback { font-size: calc(17rem / 17); padding: 14px 16px; }
   @media (prefers-color-scheme: dark) { .fallback { color: hsl(var(--hue) 40% 78%); } }
 </style>

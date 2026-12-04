@@ -8,3 +8,6 @@ screenshots/
 src/shared/sources.generated.json
 *.log
 tmp/
+
+# Third-party design skills (downloaded locally; see docs)
+.claude/skills/

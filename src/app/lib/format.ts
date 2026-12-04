@@ -45,3 +45,6 @@ export const TOPIC_LABEL: Record<string, string> = {
   ai: 'AI & robotics', tech: 'Tech', maker: 'Maker & 3D printing', space: 'Space & physics', science: 'Science',
   health: 'Health tech', games: 'PC & console', indie: 'Indie games', boardgames: 'Board & card',
 };
+
+/** Plain-English rating source: "MBFC, May 2026" becomes "Media Bias/Fact Check, May 2026". */
+export const basisLabel = (b: string) => b.replace(/^MBFC\b/, 'Media Bias/Fact Check');

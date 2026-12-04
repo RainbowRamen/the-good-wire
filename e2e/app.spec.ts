@@ -101,8 +101,24 @@ test('Today shows the top stories, digest, weather and alert banner', async ({ p
 });
 
 test('the same story from two outlets is grouped', async ({ page }) => {
+  await page.goto('/#/nz');
+  await expect(page.getByRole('button', { name: /Covered by 1 more source/ }).first()).toBeVisible();
+});
+
+test('Today shows each story once (digest stories are not repeated below)', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: /1 more outlet covering this story/ }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /Reserve Bank holds the official cash rate/ })).toHaveCount(1);
+});
+
+test('removing a saved story can be undone', async ({ page }) => {
+  await page.goto('/#/nz');
+  await page.getByRole('button', { name: /More options for: Reserve Bank/ }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await page.keyboard.press('Escape');
+  await page.goto('/#/saved');
+  await page.getByRole('button', { name: /Remove .* from Saved/ }).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('link', { name: /Reserve Bank holds the official cash rate/ })).toBeVisible();
 });
 
 test('possible-paywall stories are labelled', async ({ page }) => {
@@ -126,7 +142,7 @@ test('Opinion shows outlet lean labels', async ({ page }) => {
 });
 
 test('saving a story puts it in Saved, and it stays after reload', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#/nz');
   await page.getByRole('button', { name: /More options for: Reserve Bank/ }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
   await page.goto('/#/saved');

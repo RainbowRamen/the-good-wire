@@ -15,7 +15,7 @@
         <a href={g.lead.url} target="_blank" rel="noopener noreferrer">
           {#if !vertical}<Thumb src={g.lead.image} outlet={g.lead.outlet} size="tile" />{/if}
           <strong>{g.lead.title}</strong>
-          <span class="meta">{outletName(g.lead.outlet)} · {ago(g.lead.published)}</span>
+          <span class="meta"><span>{outletName(g.lead.outlet)}</span><time class="num">{ago(g.lead.published)}</time></span>
         </a>
       </li>
     {/each}
@@ -29,8 +29,8 @@
   .good::-webkit-scrollbar { display: none; }
   li { flex: 0 0 min(72%, 240px); scroll-snap-align: start; background: var(--green-bg); border-radius: var(--radius); }
   a { display: flex; flex-direction: column; gap: 8px; padding: 10px; height: 100%; }
-  strong { font-size: 15px; line-height: 1.3; font-weight: 600; }
-  .meta { font-size: 13px; color: var(--label3); margin-top: auto; }
+  strong { font-family: var(--serif); font-size: calc(16rem / 17); line-height: 1.3; font-weight: 500; text-wrap: balance; }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--s3); font-size: var(--meta); color: var(--label2); margin-top: auto; }
   .vertical { flex-direction: column; overflow: visible; }
   .vertical li { flex: none; }
 </style>

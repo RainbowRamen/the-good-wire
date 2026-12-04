@@ -9,7 +9,7 @@
 
 <label class="picker" for={id}>
   <span class="lbl">Your town</span>
-  <select {id} bind:value={app.prefs.town}>
+  <select {id} name="town" autocomplete="off" bind:value={app.prefs.town}>
     {#each byRegion as g (g.rid)}
       {#if g.towns.length}
         <optgroup label={g.name}>
@@ -22,6 +22,6 @@
 
 <style>
   .picker { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg2); border-radius: 12px; padding: 6px 6px 6px 14px; min-height: 52px; }
-  .lbl { font-size: 15px; color: var(--label2); }
-  select { border: 0; background: var(--card); border-radius: 10px; padding: 10px 12px; font-size: 17px; min-height: 44px; max-width: 65%; }
+  .lbl { font-size: calc(15rem / 17); color: var(--label2); }
+  select { border: 0; background-color: var(--card); color: var(--label); border-radius: 10px; padding: 10px 12px; font-size: calc(17rem / 17); min-height: 44px; max-width: 65%; }
 </style>

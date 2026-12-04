@@ -56,7 +56,7 @@
   <p class="footnote">Councils don't publish news feeds, so check these for water notices and local road closures.</p>
 </section>
 
-<div class="section-head"><h2>{placeName}</h2></div>
+<div class="section-head"><h2>Local news</h2></div>
 {#if error}
   <p class="empty" role="alert">Couldn't load local news. Check your connection.</p>
 {:else if !stories}
@@ -67,9 +67,9 @@
 
 <style>
   .links { margin-top: 12px; }
-  .links h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--label2); margin: 0 0 4px; font-weight: 650; }
+  .links h2 { font-size: calc(15rem / 17); color: var(--label2); margin: 0 0 4px; font-weight: 650; }
   ul { list-style: none; margin: 0; padding: 0; }
-  li a { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid var(--sep); font-size: 16px; }
+  li a { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid var(--sep); font-size: calc(16rem / 17); }
   li:first-child a { border-top: 0; }
   li a :global(svg) { color: var(--label3); flex: none; }
   .footnote { margin: 6px 0 0; }

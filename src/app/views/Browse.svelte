@@ -14,7 +14,7 @@
   ];
 </script>
 
-<TopBar title="Browse" />
+<TopBar title="Browse" showUpdated={false} />
 <ul class="list">
   {#each ITEMS as it (it.href)}
     <li><a href="#/{it.href}"><span><strong>{it.title}</strong><span class="sub">{it.sub}</span></span><Icon name="chevron" size={18} /></a></li>
@@ -25,7 +25,7 @@
   .list { list-style: none; margin: 8px 0; padding: 0; background: var(--bg2); border-radius: var(--radius); }
   li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; min-height: 60px; border-top: 1px solid var(--sep); }
   li:first-child a { border-top: 0; }
-  strong { display: block; font-size: 17px; font-weight: 600; }
-  .sub { font-size: 14px; color: var(--label2); }
+  strong { display: block; font-size: calc(17rem / 17); font-weight: 600; }
+  .sub { font-size: calc(14rem / 17); color: var(--label2); }
   li a :global(svg) { color: var(--label3); flex: none; }
 </style>

@@ -38,7 +38,7 @@
   </div>
 {:else}
   <section class="card wx-card" aria-label="Weather in {t.name}">
-    <div class="k">Weather · {t.name}</div>
+    <div class="k">Weather in {t.name}</div>
     {#if wx && d}
       <div class="now">
         <Icon name={d.icon} size={40} />
@@ -75,22 +75,23 @@
 
 <style>
   .pill-wrap { position: relative; min-width: 0; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--bg2); font-size: 15px; white-space: nowrap; max-width: 100%; overflow: hidden; }
+  .pill { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 999px; background: var(--bg2); font-size: calc(15rem / 17); white-space: nowrap; max-width: 100%; overflow: hidden; }
   .town { color: var(--label2); }
   .wind { color: var(--label2); overflow: hidden; text-overflow: ellipsis; }
-  @media (max-width: 380px) { .wind { display: none; } }
+  /* Too tight for the wind words on phones: temperature only. */
+  @media (max-width: 420px) { .wind { display: none; } }
   .pop { position: absolute; right: 0; top: 44px; z-index: 30; width: 300px; max-width: calc(100vw - 32px); background: var(--card); border: 1px solid var(--sep); border-radius: var(--radius); padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
-  .k { font-size: 13px; font-weight: 600; color: var(--label2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .k { font-size: calc(15rem / 17); font-weight: 600; color: var(--label2); margin-bottom: 8px; }
   .now { display: flex; gap: 12px; align-items: center; }
-  .temp { font-size: 40px; font-weight: 700; line-height: 1; }
-  .desc { font-size: 14px; color: var(--label2); margin-top: 4px; }
+  .temp { font-size: calc(40rem / 17); font-weight: 700; line-height: 1; }
+  .desc { font-size: calc(14rem / 17); color: var(--label2); margin-top: 4px; }
   .days { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .days li { display: flex; flex-direction: column; align-items: center; gap: 3px; background: var(--card); border-radius: 10px; padding: 8px 2px; font-size: 13px; }
+  .days li { display: flex; flex-direction: column; align-items: center; gap: 3px; background: var(--card); border-radius: 10px; padding: 8px 2px; font-size: calc(13rem / 17); }
   .pop .days li { background: var(--bg2); }
   .dn { color: var(--label2); font-weight: 600; }
-  .hi { font-size: 16px; font-weight: 650; }
+  .hi { font-size: calc(16rem / 17); font-weight: 650; }
   .lo { color: var(--label3); }
-  .rain { color: var(--tint); font-size: 12px; }
-  .credit { margin: 8px 0 0; font-size: 12px; color: var(--label3); }
+  .rain { color: var(--tint); font-size: calc(13rem / 17); }
+  .credit { margin: 8px 0 0; font-size: calc(13rem / 17); color: var(--label3); }
   .credit a { text-decoration: underline; }
 </style>
