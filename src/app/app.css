@@ -1,0 +1,99 @@
+/* The Good Wire: base styles. Follows Apple's Human Interface Guidelines:
+   system font, large titles, 44 px tap targets, light/dark from the device. */
+:root {
+  color-scheme: light dark;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg: #ffffff;
+  --bg2: #f2f2f7;
+  --bg3: #e9e9ee;
+  --card: #ffffff;
+  --label: #111113;
+  --label2: #5b5b61;        /* secondary text, 7:1 on white */
+  --label3: #6e6e74;        /* tertiary text, 4.9:1 on white */
+  --sep: rgba(60, 60, 67, 0.2);
+  --tint: #0064d2;
+  --tint-bg: #e8f1fd;
+  --green: #1f8a3a;
+  --green-bg: #e8f5ec;
+  --orange: #a35200;
+  --orange-bg: #fff2e0;
+  --orange-line: #f0b26a;
+  --red: #c4271d;
+  --red-bg: #fdecea;
+  --yellow-bg: #fff9db;
+  --yellow-line: #e8cf4f;
+  --lean-left: #9b2c2c; --lean-left-bg: #fdeaea;
+  --lean-centre: #45454d; --lean-centre-bg: #ececf1;
+  --lean-right: #1f4f99; --lean-right-bg: #e6eefb;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.06);
+  --radius: 14px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 56px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --bg2: #1c1c1e;
+    --bg3: #2c2c2e;
+    --card: #1c1c1e;
+    --label: #f5f5f7;
+    --label2: #b4b4bb;
+    --label3: #9a9aa1;
+    --sep: rgba(84, 84, 88, 0.65);
+    --tint: #4ea1ff;
+    --tint-bg: #0f2a4a;
+    --green: #4cd479;
+    --green-bg: #12301c;
+    --orange: #ffb35c;
+    --orange-bg: #3a2408;
+    --orange-line: #8a5517;
+    --red: #ff6b61;
+    --red-bg: #3d1210;
+    --yellow-bg: #332c08;
+    --yellow-line: #7a6a12;
+    --lean-left: #ff9d9d; --lean-left-bg: #3a1616;
+    --lean-centre: #d0d0d6; --lean-centre-bg: #2c2c30;
+    --lean-right: #9cc0ff; --lean-right-bg: #142a4d;
+    --shadow: none;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--label);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input, select { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; border-radius: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.large-title { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: 0.01em; margin: 6px 0 0; }
+.subhead { font-size: 15px; color: var(--label2); }
+.footnote { font-size: 13px; color: var(--label3); }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 28px 0 6px; gap: 12px; }
+.section-head h2 { font-size: 22px; line-height: 1.2; margin: 0; font-weight: 700; }
+.section-head a, .link { color: var(--tint); font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
+
+.chip-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+.chip-row::-webkit-scrollbar { display: none; }
+.chip { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--sep); background: var(--card); font-size: 15px; color: var(--label2); display: inline-flex; align-items: center; }
+.chip[aria-pressed="true"] { background: var(--label); color: var(--bg); border-color: var(--label); font-weight: 600; }
+
+.empty { padding: 32px 8px; text-align: center; color: var(--label2); font-size: 15px; }
+.card { background: var(--bg2); border-radius: var(--radius); padding: 14px 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

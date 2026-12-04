@@ -1,0 +1,685 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  The Good Wire: source list
+#
+#  This one file controls every news source in the app.
+#  See docs/adding-sources.md for a plain-language guide.
+#
+#  Each outlet has:
+#    id          short unique name, lowercase, no spaces (never change it once used)
+#    name        how the outlet's name is shown in the app
+#    homepage    the outlet's main website
+#    region      nz | au | world        (where the outlet is based / covers)
+#    type        mainstream | regional | independent | opinion | blog | newsletter |
+#                maori | pacific | business | rural | academic | official |
+#                tech | science | games | goodnews | reads
+#    paywall     free     – everything is free to read
+#                rules    – some stories are paid; paywall_rules below spot them
+#                maybe    – can't tell from the feed; shown as "May need subscription"
+#                partial  – newsletters with some paid posts (short teasers are dropped)
+#                hard     – paid only; never shown (keep enabled: false)
+#    lean        left | centre | right | unrated
+#    lean_basis  where the rating comes from, e.g. "MBFC, May 2026" or "Editor's assessment"
+#    lean_note   one or two sentences explaining the rating (shown when you tap ⓘ)
+#    enabled     true to use it, false to switch it off (e.g. after a takedown request)
+#    permission  optional note about the outlet's terms or a permission request
+#    crawl_delay optional seconds to wait between requests to this website
+#    feeds       one or more RSS/Atom addresses, each with:
+#                  url, section (nz | local | opinion | interests | australia | world | reads | goodnews)
+#                  topic (interests only: ai | tech | maker | space | science | health | games | indie | boardgames)
+#                  cap (most items to take per fetch), regions (e.g. [canterbury])
+#                  path_sections / path_regions (choose section/region from the link)
+#
+#  Lean: "centre-left" and "centre-right" ratings fall into the left / right
+#  buckets because the app filters on three leans; the note keeps the detail.
+# ─────────────────────────────────────────────────────────────────────────────
+
+settings:
+  user_agent: "TheGoodWire/1.0 (private, non-commercial family news reader; RSS headlines and links only)"
+  keep_days: 30
+  default_cap: 40
+  timeout_seconds: 20
+  stale_days: 14         # a feed with nothing new for this long is flagged in Feed health
+  snippet_chars: 200
+
+# How paid stories are spotted. A story matching a rule is never shown.
+#   domain        the website the story links to
+#   link_contains (optional) only links containing this text
+#   premium_tag   (optional) the feed marks the story PREMIUM
+paywall_rules:
+  - { domain: nzherald.co.nz, link_contains: "/premium/" }
+  - { domain: odt.co.nz, premium_tag: true }
+  - { domain: businessdesk.co.nz }
+
+outlets:
+
+# ── New Zealand: mainstream ────────────────────────────────────────────────
+  - id: rnz
+    name: RNZ
+    homepage: https://www.rnz.co.nz
+    region: nz
+    type: mainstream
+    paywall: free
+    lean: centre
+    lean_basis: "MBFC, May 2026"
+    lean_note: "Media Bias/Fact Check rates RNZ 'Least Biased'. Public broadcaster with a legal duty of balance."
+    enabled: true
+    permission: "RSS terms say personal use only and not for aggregation on other websites. Permission email drafted in docs/permission-emails.md (not sent yet)."
+    crawl_delay: 7
+    feeds:
+      - { url: "https://www.rnz.co.nz/rss/news.xml", section: nz }
+      - { url: "https://www.rnz.co.nz/rss/national.xml", section: nz }
+      - { url: "https://www.rnz.co.nz/rss/political.xml", section: nz }
+      - { url: "https://www.rnz.co.nz/rss/regional.xml", section: local }
+      - { url: "https://www.rnz.co.nz/rss/business.xml", section: nz, cap: 15 }
+      - { url: "https://www.rnz.co.nz/rss/country.xml", section: nz, cap: 10 }
+      - { url: "https://www.rnz.co.nz/rss/health.xml", section: nz, cap: 10 }
+      - { url: "https://www.rnz.co.nz/rss/world.xml", section: world, cap: 15 }
+
+  - id: rnz-maori
+    name: RNZ Te Manu Korihi
+    homepage: https://www.rnz.co.nz/news/te-manu-korihi
+    region: nz
+    type: maori
+    paywall: free
+    lean: centre
+    lean_basis: "MBFC (RNZ), May 2026"
+    lean_note: "Part of RNZ, which Media Bias/Fact Check rates 'Least Biased'."
+    enabled: true
+    crawl_delay: 7
+    feeds:
+      - { url: "https://www.rnz.co.nz/rss/te-manu-korihi.xml", section: nz }
+
+  - id: rnz-pacific
+    name: RNZ Pacific
+    homepage: https://www.rnz.co.nz/international
+    region: nz
+    type: pacific
+    paywall: free
+    lean: centre
+    lean_basis: "MBFC (RNZ), May 2026"
+    lean_note: "Part of RNZ, which Media Bias/Fact Check rates 'Least Biased'."
+    enabled: true
+    crawl_delay: 7
+    feeds:
+      - { url: "https://www.rnz.co.nz/rss/pacific.xml", section: nz, cap: 15 }
+
+  - id: 1news
+    name: 1News
+    homepage: https://www.1news.co.nz
+    region: nz
+    type: mainstream
+    paywall: free
+    lean: left
+    lean_basis: "MBFC, May 2026"
+    lean_note: "Media Bias/Fact Check rates 1News (TVNZ) 'Left-Center', i.e. centre-left. State-owned broadcaster."
+    enabled: true
+    permission: "TVNZ terms: personal use. Feed contains full articles; only headline and a short snippet are kept."
+    feeds:
+      - { url: "https://www.1news.co.nz/arc/outboundfeeds/rss/?outputType=xml", section: nz, path_sections: { "/world/": world, "/opinion/": opinion } }
+
+  - id: stuff
+    name: Stuff
+    homepage: https://www.stuff.co.nz
+    region: nz
+    type: mainstream
+    paywall: free
+    lean: left
+    lean_basis: "MBFC, May 2026"
+    lean_note: "Media Bias/Fact Check rates Stuff 'Left-Center', i.e. centre-left."
+    enabled: true
+    feeds:
+      - { url: "https://www.stuff.co.nz/rss?section=/nz-news", section: nz }
+      - { url: "https://www.stuff.co.nz/rss?section=/world-news", section: world, cap: 15 }
+      - { url: "https://www.stuff.co.nz/rss?section=/opinion", section: opinion, cap: 15 }
+
+  - id: nzherald
+    name: NZ Herald
+    homepage: https://www.nzherald.co.nz
+    region: nz
+    type: mainstream
+    paywall: rules
+    lean: centre
+    lean_basis: "MBFC, May 2026"
+    lean_note: "Media Bias/Fact Check rates the NZ Herald 'Least Biased'. Premium (paid) stories are left out automatically."
+    enabled: true
+    feeds:
+      - { url: "https://www.nzherald.co.nz/arc/outboundfeeds/rss/curated/78/?outputType=xml", section: nz, path_sections: { "/opinion/": opinion, "/world/": world } }
+      - { url: "https://www.nzherald.co.nz/arc/outboundfeeds/rss/section/nz/?outputType=xml", section: nz, path_sections: { "/opinion/": opinion } }
+      - { url: "https://www.nzherald.co.nz/arc/outboundfeeds/rss/section/world/?outputType=xml", section: world }
+
+  - id: newstalkzb
+    name: Newstalk ZB
+    homepage: https://www.newstalkzb.co.nz
+    region: nz
+    type: mainstream
+    paywall: free
+    lean: right
+    lean_basis: "MBFC, May 2026"
+    lean_note: "Media Bias/Fact Check rates Newstalk ZB 'Right-Center', i.e. centre-right. Talk radio with prominent conservative hosts."
+    enabled: true
+    feeds:
+      - { url: "https://www.newstalkzb.co.nz/news/rss", section: nz, path_sections: { "/opinion/": opinion } }
+
+# ── New Zealand: regional and local ────────────────────────────────────────
+  - id: thepress
+    name: The Press
+    homepage: https://www.thepress.co.nz
+    region: nz
+    type: regional
+    paywall: maybe
+    lean: left
+    lean_basis: "Editor's assessment"
+    lean_note: "Owned by Stuff, which Media Bias/Fact Check rates 'Left-Center'. The Press itself is not rated."
+    enabled: true
+    feeds:
+      - { url: "https://www.thepress.co.nz/rss", section: local, regions: [canterbury], path_sections: { "/nz-news/": nz, "/world-news/": world, "/opinion/": opinion } }
+
+  - id: thepost
+    name: The Post
+    homepage: https://www.thepost.co.nz
+    region: nz
+    type: regional
+    paywall: maybe
+    lean: left
+    lean_basis: "Editor's assessment"
+    lean_note: "Owned by Stuff, which Media Bias/Fact Check rates 'Left-Center'. The Post itself is not rated."
+    enabled: true
+    feeds:
+      - { url: "https://www.thepost.co.nz/rss", section: local, regions: [wellington], path_sections: { "/nz-news/": nz, "/world-news/": world, "/opinion/": opinion }, cap: 25 }
+
+  - id: odt
+    name: Otago Daily Times
+    homepage: https://www.odt.co.nz
+    region: nz
+    type: regional
+    paywall: rules
+    lean: unrated
+    lean_basis: "Not rated"
+    lean_note: "No independent rating found. Also carries North Canterbury News and the Christchurch Star. Premium stories are left out automatically."
+    enabled: true
+    permission: "Allied Media terms restrict systematic aggregation. Permission email drafted in docs/permission-emails.md (not sent yet)."
+    feeds:
+      - url: "https://www.odt.co.nz/sitemaps/odt/rss"
+        section: local
+        cap: 100
+        path_sections: { "/news/national/": nz, "/news/world/": world, "/opinion/": opinion, "/sport/": nz, "/business/": nz }
+        path_regions:
+          "/canterbury/north-canterbury/": [canterbury, waimakariri, hurunui]
+          "/canterbury/christchurch/": [canterbury, christchurch]
+          "/canterbury/selwyn/": [canterbury, selwyn]
+          "/canterbury/": [canterbury]
+          "/regions/southland/": [southland]
+          "/regions/": [otago]
+          "/news/dunedin/": [otago]
+          "/star-news/": [otago]
+
+  - id: greystar
+    name: Greymouth Star
+    homepage: https://www.greystar.co.nz
+    region: nz
+    type: regional
+    paywall: free
+    lean: unrated
+    lean_basis: "Not rated"
+    lean_note: "Small regional paper; no independent rating."
+    enabled: true
+    feeds:
+      - { url: "https://www.greystar.co.nz/feed/", section: local, regions: [west-coast], cap: 20 }
+
+  - id: nzpolice
+    name: NZ Police
+    homepage: https://www.police.govt.nz/news
+    region: nz
+    type: official
+    paywall: free
+    lean: unrated
+    lean_basis: "Official source"
+    lean_note: "Official police news releases. Not a news outlet, so not rated."
+    enabled: true
+    feeds:
+      - { url: "https://www.police.govt.nz/rss/news", section: local, cap: 30 }
+
+# ── New Zealand: independent, business, rural ──────────────────────────────
+  - id: newsroom
+    name: Newsroom
+    homepage: https://newsroom.co.nz
+    region: nz
+    type: independent
+    paywall: free
+    lean: centre
+    lean_basis: "Editor's assessment"
+    lean_note: "Describes itself as independent. Media Bias/Fact Check says 'Right-Center', which most NZ readers would dispute, so it is set to centre here. Change it if you disagree."
+    enabled: true
+    feeds:
+      - { url: "https://newsroom.co.nz/feed/", section: nz, path_sections: { "/opinion/": opinion } }
+
+  - id: spinoff
+    name: The Spinoff
+    homepage: https://thespinoff.co.nz
+    region: nz
+    type: independent
+    paywall: free
+    lean: left
+    lean_basis: "MBFC, May 2026"
+    lean_note: "Media Bias/Fact Check rates The Spinoff 'Left-Center', i.e. centre-left."
+    enabled: false
+    permission: "Terms ban aggregating headlines. Switched off until The Spinoff gives permission (see docs/permission-emails.md)."
+    feeds:
+      - { url: "https://thespinoff.co.nz/api/rss", section: nz }
+
+  - id: interest
+    name: interest.co.nz
+    homepage: https://www.interest.co.nz
+    region: nz
+    type: business
+    paywall: free
+    lean: unrated
+    lean_basis: "Not rated"
+    lean_note: "Business and finance news site; no independent rating."
+    enabled: true
+    feeds:
+      - { url: "https://www.interest.co.nz/rss", section: nz, cap: 10 }
+
+  - id: businessdesk
+    name: BusinessDesk
+    homepage: https://www.businessdesk.co.nz
+    region: nz
+    type: business
+    paywall: hard
+    lean: centre
+    lean_basis: "Editor's assessment"
+    lean_note: "Business news wire. Almost entirely paid, so it is switched off."
+    enabled: false
+    feeds:
+      - { url: "https://www.businessdesk.co.nz/arc/outboundfeeds/rss/latest/?outputType=xml", section: nz }
+
+  - id: farmersweekly
+    name: Farmers Weekly
+    homepage: https://www.farmersweekly.co.nz
+    region: nz
+    type: rural
+    paywall: free
+    lean: unrated
+    lean_basis: "Not rated"
+    lean_note: "Rural trade paper; no independent rating."
+    enabled: true
+    crawl_delay: 5
+    feeds:
+      - { url: "https://www.farmersweekly.co.nz/feed/", section: nz, cap: 10 }
+
+  - id: ruralnews
+    name: Rural News
+    homepage: https://www.ruralnewsgroup.co.nz
+    region: nz
+    type: rural
+    paywall: free
+    lean: unrated
+    lean_basis: "Not rated"
+    lean_note: "Rural trade paper; no independent rating."
+    enabled: true
+    feeds:
+      - { url: "https://feeds.feedburner.com/RuralNews", section: nz, cap: 10 }
+
+# ── New Zealand: Māori and Pacific ─────────────────────────────────────────
+  - id: teaonews
+    name: Te Ao Māori News
+    homepage: https://www.teaonews.co.nz
+    region: nz
+    type: maori
+    paywall: free
+    lean: unrated
+    lean_basis: "Not rated"
+    lean_note: "Māori public media (Whakaata Māori). No independent rating."
+    enabled: true
+    feeds:
+      - { url: "https://www.teaonews.co.nz/arc/outboundfeeds/rss/?outputType=xml", section: nz, cap: 20 }
+
+  - id: waatea
+    name: Waatea News
+    homepage: https://waateanews.com
+    region: nz
+    type: maori
+    paywall: free
+    lean: unrated
+    lean_basis: "Not rated"
+    lean_note: "Māori news service. No independent rating."
+    enabled: true
+    feeds:
+      - { url: "https://waateanews.com/feed/", section: nz, cap: 15 }
+
+  - id: etangata
+    name: E-Tangata
+    homepage: https://e-tangata.co.nz
+    region: nz
+    type: maori
+    paywall: free
+    lean: unrated
+    lean_basis: "Not rated"
+    lean_note: "Māori and Pasifika Sunday magazine of essays and interviews. No independent rating."
+    enabled: true
+    feeds:
+      - { url: "https://e-tangata.co.nz/feed/", section: opinion, cap: 10 }
+
+  - id: tpplus
+    name: Tagata Pasifika
+    homepage: https://tpplus.co.nz
+    region: nz
+    type: pacific
+    paywall: free
+    lean: unrated
+    lean_basis: "Not rated"
+    lean_note: "Pacific news programme and website. No independent rating."
+    enabled: true
+    feeds:
+      - { url: "https://tpplus.co.nz/feed/", section: nz, cap: 10 }
+
+  - id: kaniva
+    name: Kaniva Tonga
+    homepage: https://kanivatonga.co.nz
+    region: nz
+    type: pacific
+    paywall: free
+    lean: unrated
+    lean_basis: "Not rated"
+    lean_note: "Tongan community news. No independent rating."
+    enabled: true
+    feeds:
+      - { url: "https://kanivatonga.co.nz/feed/", section: nz, cap: 10 }
+
+# ── New Zealand: opinion and commentary ────────────────────────────────────
+  - id: pundit
+    name: Pundit
+    homepage: https://www.pundit.co.nz
+    region: nz
+    type: opinion
+    paywall: free
+    lean: unrated
+    lean_basis: "Not rated"
+    lean_note: "Group blog with writers from across the spectrum, so no single lean."
+    enabled: true
+    feeds:
+      - { url: "https://www.pundit.co.nz/content?format=rss", section: opinion }
+
+  - id: dailyblog
+    name: The Daily Blog
+    homepage: https://thedailyblog.co.nz
+    region: nz
+    type: blog
+    paywall: free
+    lean: left
+    lean_basis: "Self-described"
+    lean_note: "Describes itself as a left-wing blog."
+    enabled: true
+    feeds:
+      - { url: "https://thedailyblog.co.nz/feed/", section: opinion, cap: 10 }
+
+  - id: thestandard
+    name: The Standard
+    homepage: https://thestandard.nz
+    region: nz
+    type: blog
+    paywall: free
+    lean: left
+    lean_basis: "Editor's assessment"
+    lean_note: "Long-running labour-movement blog; posts generally argue from the left."
+    enabled: true
+    feeds:
+      - { url: "https://thestandard.nz/feed/", section: opinion, cap: 10 }
+
+  - id: norightturn
+    name: No Right Turn
+    homepage: https://norightturn.blogspot.com
+    region: nz
+    type: blog
+    paywall: free
+    lean: left
+    lean_basis: "Editor's assessment"
+    lean_note: "Long-running civil-liberties blog that argues from the left."
+    enabled: true
+    feeds:
+      - { url: "https://norightturn.blogspot.com/feeds/posts/default", section: opinion, cap: 10 }
+
+  - id: kaka
+    name: The Kākā
+    homepage: https://thekaka.substack.com
+    region: nz
+    type: newsletter
+    paywall: partial
+    lean: left
+    lean_basis: "Editor's assessment"
+    lean_note: "Bernard Hickey's newsletter; economic commentary generally from the centre-left."
+    enabled: true
+    feeds:
+      - { url: "https://thekaka.substack.com/feed", section: opinion, cap: 8 }
+
+  - id: rashbrooke
+    name: Max Rashbrooke
+    homepage: https://maxrashbrooke.substack.com
+    region: nz
+    type: newsletter
+    paywall: partial
+    lean: left
+    lean_basis: "Editor's assessment"
+    lean_note: "Writer on inequality and democracy; generally centre-left."
+    enabled: true
+    feeds:
+      - { url: "https://maxrashbrooke.substack.com/feed", section: opinion, cap: 5 }
+
+  - id: kiwiblog
+    name: Kiwiblog
+    homepage: https://www.kiwiblog.co.nz
+    region: nz
+    type: blog
+    paywall: free
+    lean: right
+    lean_basis: "Editor's assessment"
+    lean_note: "David Farrar's blog; long-time centre-right commentator and pollster."
+    enabled: true
+    feeds:
+      - { url: "https://www.kiwiblog.co.nz/feed", section: opinion, cap: 10 }
+
+  - id: theplatform
+    name: The Platform
+    homepage: https://www.theplatform.kiwi
+    region: nz
+    type: opinion
+    paywall: free
+    lean: right
+    lean_basis: "Editor's assessment"
+    lean_note: "Talk and commentary site founded by Sean Plunket; hosts and guests mostly argue from the right."
+    enabled: true
+    feeds:
+      - { url: "https://www.theplatform.kiwi/feed", section: opinion, cap: 10 }
+
+  - id: pointoforder
+    name: Point of Order
+    homepage: https://pointofordernz.wordpress.com
+    region: nz
+    type: blog
+    paywall: free
+    lean: right
+    lean_basis: "Editor's assessment"
+    lean_note: "Political commentary blog by former journalists; generally centre-right."
+    enabled: true
+    feeds:
+      - { url: "https://pointofordernz.wordpress.com/feed/", section: opinion, cap: 10 }
+
+  - id: grahamadams
+    name: Graham Adams
+    homepage: https://grahamadams.substack.com
+    region: nz
+    type: newsletter
+    paywall: partial
+    lean: right
+    lean_basis: "Editor's assessment"
+    lean_note: "Columnist whose commentary generally argues from the right."
+    enabled: true
+    feeds:
+      - { url: "https://grahamadams.substack.com/feed", section: opinion, cap: 5 }
+
+  - id: democracyproject
+    name: Democracy Project
+    homepage: https://www.democracyproject.org.nz
+    region: nz
+    type: opinion
+    paywall: free
+    lean: centre
+    lean_basis: "Editor's assessment"
+    lean_note: "Bryce Edwards' political analysis; critical of all parties."
+    enabled: true
+    feeds:
+      - { url: "https://www.democracyproject.org.nz/feed", section: opinion, cap: 8 }
+
+  - id: croakingcassandra
+    name: Croaking Cassandra
+    homepage: https://croakingcassandra.com
+    region: nz
+    type: blog
+    paywall: free
+    lean: centre
+    lean_basis: "Editor's assessment"
+    lean_note: "Former Reserve Bank economist Michael Reddell; economic analysis without a party line."
+    enabled: true
+    feeds:
+      - { url: "https://croakingcassandra.com/feed/", section: opinion, cap: 5 }
+
+  - id: conversation-nz
+    name: The Conversation
+    homepage: https://theconversation.com/nz
+    region: nz
+    type: academic
+    paywall: free
+    lean: centre
+    lean_basis: "MBFC, May 2026"
+    lean_note: "Media Bias/Fact Check rates The Conversation 'Least Biased'. Articles written by academics."
+    enabled: true
+    feeds:
+      - { url: "https://theconversation.com/nz/articles.atom", section: opinion, cap: 10 }
+
+# ── Interests: technology, science and games ───────────────────────────────
+  - { id: ars-ai, name: Ars Technica, homepage: "https://arstechnica.com", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Technology site; not politically rated here.", enabled: true,
+      feeds: [ { url: "https://arstechnica.com/ai/feed/", section: interests, topic: ai, cap: 10 }, { url: "https://feeds.arstechnica.com/arstechnica/index", section: interests, topic: tech, cap: 10 } ] }
+  - { id: ieee, name: IEEE Spectrum, homepage: "https://spectrum.ieee.org", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Engineering magazine; not politically rated here.", enabled: true,
+      feeds: [ { url: "https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss", section: interests, topic: ai, cap: 10 }, { url: "https://spectrum.ieee.org/feeds/topic/robotics.rss", section: interests, topic: ai, cap: 10 } ] }
+  - { id: robotreport, name: The Robot Report, homepage: "https://www.therobotreport.com", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Robotics trade news; not politically rated here.", enabled: true,
+      feeds: [ { url: "https://www.therobotreport.com/feed/", section: interests, topic: ai, cap: 8 } ] }
+  - { id: techxplore, name: TechXplore, homepage: "https://techxplore.com", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Research news site; not politically rated here.", enabled: true,
+      feeds: [ { url: "https://techxplore.com/rss-feed/robotics-news/", section: interests, topic: ai, cap: 8 } ] }
+  - { id: nzherald-tech, name: NZ Herald, homepage: "https://www.nzherald.co.nz/technology/", region: nz, type: mainstream, paywall: rules, lean: centre, lean_basis: "MBFC, May 2026", lean_note: "Media Bias/Fact Check rates the NZ Herald 'Least Biased'.", enabled: true,
+      feeds: [ { url: "https://www.nzherald.co.nz/arc/outboundfeeds/rss/section/technology/?outputType=xml&_website=nzh", section: interests, topic: tech } ] }
+  - { id: itbrief, name: IT Brief NZ, homepage: "https://itbrief.co.nz", region: nz, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "NZ technology trade news; not politically rated.", enabled: true,
+      feeds: [ { url: "https://itbrief.co.nz/feed", section: interests, topic: tech, cap: 8 } ] }
+  - { id: reseller, name: Reseller News, homepage: "https://www.reseller.co.nz", region: nz, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "NZ technology trade news; not politically rated.", enabled: false, permission: "robots.txt disallows /feed/ (checked 5 Dec 2026), so it is switched off.",
+      feeds: [ { url: "https://www.reseller.co.nz/feed/", section: interests, topic: tech, cap: 6 } ] }
+  - { id: verge, name: The Verge, homepage: "https://www.theverge.com", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Technology site; not politically rated here.", enabled: true,
+      feeds: [ { url: "https://www.theverge.com/rss/index.xml", section: interests, topic: tech, cap: 10 } ] }
+  - { id: hackaday, name: Hackaday, homepage: "https://hackaday.com", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Maker and electronics blog; not politically rated.", enabled: true,
+      feeds: [ { url: "https://hackaday.com/blog/feed/", section: interests, topic: maker, cap: 10 } ] }
+  - { id: raspberrypi, name: Raspberry Pi, homepage: "https://www.raspberrypi.com/news/", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Company news blog; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.raspberrypi.com/news/feed/", section: interests, topic: maker, cap: 5 } ] }
+  - { id: cnx, name: CNX Software, homepage: "https://www.cnx-software.com", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Embedded electronics news; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.cnx-software.com/feed/", section: interests, topic: maker, cap: 6 } ] }
+  - { id: 3dprint, name: 3DPrint.com, homepage: "https://3dprint.com", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "3D printing trade news; not politically rated.", enabled: true,
+      feeds: [ { url: "https://3dprint.com/feed/", section: interests, topic: maker, cap: 6 } ] }
+  - { id: arduino, name: Arduino Blog, homepage: "https://blog.arduino.cc", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Maker projects blog; not politically rated.", enabled: true,
+      feeds: [ { url: "https://blog.arduino.cc/feed/", section: interests, topic: maker, cap: 5 } ] }
+  - { id: nasa, name: NASA, homepage: "https://www.nasa.gov/news/", region: world, type: science, paywall: free, lean: unrated, lean_basis: "Official source", lean_note: "US space agency news releases.", enabled: true,
+      feeds: [ { url: "https://www.nasa.gov/news-release/feed/", section: interests, topic: space, cap: 8 } ] }
+  - { id: esa, name: ESA, homepage: "https://www.esa.int", region: world, type: science, paywall: free, lean: unrated, lean_basis: "Official source", lean_note: "European Space Agency news.", enabled: true,
+      feeds: [ { url: "https://www.esa.int/rss/latest-news-homepage.rss", section: interests, topic: space, cap: 6 } ] }
+  - { id: rocketlab, name: Rocket Lab, homepage: "https://rocketlabcorp.com", region: nz, type: science, paywall: free, lean: unrated, lean_basis: "Company source", lean_note: "Company news from the NZ-founded launch provider.", enabled: true,
+      feeds: [ { url: "https://rocketlabcorp.com/updates/rss/", section: interests, topic: space, cap: 5 } ] }
+  - { id: universetoday, name: Universe Today, homepage: "https://www.universetoday.com", region: world, type: science, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Space news; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.universetoday.com/rss.xml", section: interests, topic: space, cap: 6 } ] }
+  - { id: quanta, name: Quanta Magazine, homepage: "https://www.quantamagazine.org", region: world, type: science, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Science magazine; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.quantamagazine.org/feed/", section: interests, topic: space, cap: 5 } ] }
+  - { id: physicsworld, name: Physics World, homepage: "https://physicsworld.com", region: world, type: science, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Physics magazine; not politically rated.", enabled: true,
+      feeds: [ { url: "https://physicsworld.com/feed/", section: interests, topic: space, cap: 5 } ] }
+  - { id: smc, name: Science Media Centre NZ, homepage: "https://www.sciencemediacentre.co.nz", region: nz, type: science, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "NZ science briefings; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.sciencemediacentre.co.nz/feed/", section: interests, topic: science, cap: 6 } ] }
+  - { id: sciencealert, name: ScienceAlert, homepage: "https://www.sciencealert.com", region: world, type: science, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Science news; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.sciencealert.com/feed", section: interests, topic: science, cap: 8 } ] }
+  - { id: conversation-health, name: The Conversation, homepage: "https://theconversation.com/nz/health", region: nz, type: academic, paywall: free, lean: centre, lean_basis: "MBFC, May 2026", lean_note: "Media Bias/Fact Check rates The Conversation 'Least Biased'.", enabled: true,
+      feeds: [ { url: "https://theconversation.com/nz/health/articles.atom", section: interests, topic: health, cap: 6 } ] }
+  - { id: medicalxpress, name: Medical Xpress, homepage: "https://medicalxpress.com", region: world, type: science, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Medical research news; not politically rated.", enabled: true,
+      feeds: [ { url: "https://medicalxpress.com/rss-feed/", section: interests, topic: health, cap: 8 } ] }
+  - { id: rps, name: Rock Paper Shotgun, homepage: "https://www.rockpapershotgun.com", region: world, type: games, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "PC games site; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.rockpapershotgun.com/feed", section: interests, topic: games, cap: 8 } ] }
+  - { id: eurogamer, name: Eurogamer, homepage: "https://www.eurogamer.net", region: world, type: games, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Games site; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.eurogamer.net/feed", section: interests, topic: games, cap: 8 } ] }
+  - { id: nintendolife, name: Nintendo Life, homepage: "https://www.nintendolife.com", region: world, type: games, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Console games site; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.nintendolife.com/feeds/latest", section: interests, topic: games, cap: 6 } ] }
+  - { id: pressstart, name: Press Start, homepage: "https://press-start.com.au", region: au, type: games, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Australian games site; not politically rated.", enabled: true,
+      feeds: [ { url: "https://press-start.com.au/feed/", section: interests, topic: games, cap: 6 } ] }
+  - { id: itchio, name: itch.io, homepage: "https://itch.io", region: world, type: games, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Indie games store featured list; not politically rated.", enabled: true,
+      feeds: [ { url: "https://itch.io/feed/featured.xml", section: interests, topic: indie, cap: 6 } ] }
+  - { id: indiegamesplus, name: Indie Games Plus, homepage: "https://indiegamesplus.com", region: world, type: games, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Indie games site; not politically rated.", enabled: true,
+      feeds: [ { url: "https://indiegamesplus.com/feed", section: interests, topic: indie, cap: 6 } ] }
+  - { id: susd, name: Shut Up & Sit Down, homepage: "https://www.shutupandsitdown.com", region: world, type: games, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Board game reviews; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.shutupandsitdown.com/feed/", section: interests, topic: boardgames, cap: 5 } ] }
+  - { id: bgg, name: BoardGameGeek, homepage: "https://boardgamegeek.com", region: world, type: games, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Board game news; not politically rated.", enabled: false, permission: "robots.txt disallows its RSS pages (checked 5 Dec 2026), so it is switched off.",
+      feeds: [ { url: "https://boardgamegeek.com/rss/blog/1", section: interests, topic: boardgames, cap: 6 } ] }
+  - { id: boardgamewire, name: Board Game Wire, homepage: "https://boardgamewire.com", region: world, type: games, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Board game industry news; not politically rated.", enabled: true,
+      feeds: [ { url: "https://boardgamewire.com/index.php/feed/", section: interests, topic: boardgames, cap: 5 } ] }
+
+# ── Australia (kept small) ─────────────────────────────────────────────────
+  - { id: abc, name: ABC News, homepage: "https://www.abc.net.au/news", region: au, type: mainstream, paywall: free, lean: left, lean_basis: "MBFC", lean_note: "Media Bias/Fact Check rates the ABC 'Left-Center', i.e. centre-left. Public broadcaster.", enabled: true,
+      feeds: [ { url: "https://www.abc.net.au/news/feed/2942460/rss.xml", section: australia, cap: 20 } ] }
+  - { id: sbs, name: SBS News, homepage: "https://www.sbs.com.au/news", region: au, type: mainstream, paywall: free, lean: left, lean_basis: "MBFC", lean_note: "Media Bias/Fact Check rates SBS 'Left-Center', i.e. centre-left. Public broadcaster.", enabled: true,
+      feeds: [ { url: "https://www.sbs.com.au/news/topic/australia/feed", section: australia, cap: 15 } ] }
+  - { id: guardian-au, name: Guardian Australia, homepage: "https://www.theguardian.com/au", region: au, type: mainstream, paywall: free, lean: left, lean_basis: "Editor's assessment", lean_note: "Generally regarded as centre-left; a current independent rating was not retrieved.", enabled: true,
+      feeds: [ { url: "https://www.theguardian.com/australia-news/rss", section: australia, cap: 15 } ] }
+  - { id: 7news, name: 7News, homepage: "https://7news.com.au", region: au, type: mainstream, paywall: free, lean: right, lean_basis: "Editor's assessment", lean_note: "Commercial broadcaster generally regarded as centre-right; a current independent rating was not retrieved.", enabled: true,
+      feeds: [ { url: "https://7news.com.au/feed", section: australia, cap: 15 } ] }
+  - { id: conversation-au, name: The Conversation AU, homepage: "https://theconversation.com/au", region: au, type: academic, paywall: free, lean: centre, lean_basis: "MBFC", lean_note: "Media Bias/Fact Check rates The Conversation 'Least Biased'.", enabled: true,
+      feeds: [ { url: "https://theconversation.com/au/articles.atom", section: australia, cap: 8 } ] }
+  - { id: smh, name: Sydney Morning Herald, homepage: "https://www.smh.com.au", region: au, type: mainstream, paywall: hard, lean: left, lean_basis: "MBFC", lean_note: "Media Bias/Fact Check rates SMH 'Left-Center'. Metered paywall, so switched off.", enabled: false,
+      feeds: [ { url: "https://www.smh.com.au/rss/feed.xml", section: australia } ] }
+
+# ── World: major headlines ─────────────────────────────────────────────────
+  - { id: bbc, name: BBC News, homepage: "https://www.bbc.com/news", region: world, type: mainstream, paywall: free, lean: centre, lean_basis: "AllSides", lean_note: "AllSides rates BBC News 'Center'. BBC asks for the credit 'BBC News' and no logos.", enabled: true,
+      feeds: [ { url: "https://feeds.bbci.co.uk/news/world/rss.xml", section: world, cap: 25 }, { url: "https://feeds.bbci.co.uk/news/rss.xml", section: world, cap: 15 } ] }
+  - { id: guardian, name: The Guardian, homepage: "https://www.theguardian.com", region: world, type: mainstream, paywall: free, lean: left, lean_basis: "Editor's assessment", lean_note: "Generally regarded as centre-left; a current independent rating was not retrieved.", enabled: true,
+      feeds: [ { url: "https://www.theguardian.com/world/rss", section: world, cap: 20 } ] }
+  - { id: aljazeera, name: Al Jazeera, homepage: "https://www.aljazeera.com", region: world, type: mainstream, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Qatar-funded international broadcaster. Ratings vary widely, so left unrated.", enabled: true,
+      feeds: [ { url: "https://www.aljazeera.com/xml/rss/all.xml", section: world, cap: 20 } ] }
+  - { id: npr, name: NPR, homepage: "https://www.npr.org", region: world, type: mainstream, paywall: free, lean: left, lean_basis: "Editor's assessment", lean_note: "US public radio, generally regarded as centre-left; a current independent rating was not retrieved.", enabled: true,
+      feeds: [ { url: "https://feeds.npr.org/1001/rss.xml", section: world, cap: 15 } ] }
+  - { id: dw, name: DW, homepage: "https://www.dw.com/en", region: world, type: mainstream, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "German public international broadcaster; rating not retrieved.", enabled: true,
+      feeds: [ { url: "https://rss.dw.com/rdf/rss-en-all", section: world, cap: 15 } ] }
+  - { id: france24, name: France 24, homepage: "https://www.france24.com/en/", region: world, type: mainstream, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "French public international broadcaster; rating not retrieved.", enabled: true,
+      feeds: [ { url: "https://www.france24.com/en/rss", section: world, cap: 15 } ] }
+  - { id: cbc, name: CBC News, homepage: "https://www.cbc.ca/news", region: world, type: mainstream, paywall: free, lean: left, lean_basis: "Editor's assessment", lean_note: "Canadian public broadcaster, generally regarded as centre-left; a current independent rating was not retrieved.", enabled: true,
+      feeds: [ { url: "https://www.cbc.ca/webfeed/rss/rss-world", section: world, cap: 10 } ] }
+  - { id: propublica, name: ProPublica, homepage: "https://www.propublica.org", region: world, type: independent, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Non-profit investigative newsroom; rating not retrieved.", enabled: true,
+      feeds: [ { url: "https://www.propublica.org/feeds/propublica/main", section: reads, cap: 5 } ] }
+
+# ── World: interesting reads ───────────────────────────────────────────────
+  - { id: aeon, name: Aeon, homepage: "https://aeon.co", region: world, type: reads, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Essays on ideas and culture; not politically rated.", enabled: true,
+      feeds: [ { url: "https://aeon.co/feed.rss", section: reads, cap: 5 } ] }
+  - { id: psyche, name: Psyche, homepage: "https://psyche.co", region: world, type: reads, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Essays and guides on living well; not politically rated.", enabled: true,
+      feeds: [ { url: "https://psyche.co/feed.rss", section: reads, cap: 5 } ] }
+  - { id: atlasobscura, name: Atlas Obscura, homepage: "https://www.atlasobscura.com", region: world, type: reads, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Curious places and stories; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.atlasobscura.com/feeds/latest", section: reads, cap: 5 } ] }
+  - { id: smithsonian, name: Smithsonian, homepage: "https://www.smithsonianmag.com", region: world, type: reads, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "History, science and culture magazine; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.smithsonianmag.com/rss/latest_articles/", section: reads, cap: 5 } ] }
+  - { id: bigthink, name: Big Think, homepage: "https://bigthink.com", region: world, type: reads, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Ideas site; not politically rated.", enabled: true,
+      feeds: [ { url: "https://bigthink.com/feed/", section: reads, cap: 4 } ] }
+  - { id: nautilus, name: Nautilus, homepage: "https://nautil.us", region: world, type: reads, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Science magazine; not politically rated.", enabled: true,
+      feeds: [ { url: "https://nautil.us/feed/", section: reads, cap: 4 } ] }
+  - { id: kottke, name: Kottke, homepage: "https://kottke.org", region: world, type: reads, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Long-running link blog; not politically rated.", enabled: true,
+      feeds: [ { url: "https://feeds.kottke.org/main", section: reads, cap: 4 } ] }
+  - { id: conversation-global, name: The Conversation, homepage: "https://theconversation.com/global", region: world, type: academic, paywall: free, lean: centre, lean_basis: "MBFC", lean_note: "Media Bias/Fact Check rates The Conversation 'Least Biased'.", enabled: true,
+      feeds: [ { url: "https://theconversation.com/global/articles.atom", section: reads, cap: 5 } ] }
+
+# ── Good news ──────────────────────────────────────────────────────────────
+  - { id: cheerful, name: Reasons to be Cheerful, homepage: "https://reasonstobecheerful.world", region: world, type: goodnews, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Solutions journalism magazine; not politically rated.", enabled: true,
+      feeds: [ { url: "https://reasonstobecheerful.world/feed/", section: goodnews, cap: 5 } ] }
+  - { id: fixthenews, name: Fix the News, homepage: "https://fixthenews.com", region: world, type: goodnews, paywall: partial, lean: unrated, lean_basis: "Not rated", lean_note: "Weekly good-news newsletter; not politically rated.", enabled: true,
+      feeds: [ { url: "https://substack.fixthenews.com/feed", section: goodnews, cap: 3 } ] }
+  - { id: optimist, name: The Optimist Daily, homepage: "https://www.optimistdaily.com", region: world, type: goodnews, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Solutions news site; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.optimistdaily.com/feed/", section: goodnews, cap: 5 } ] }
+  - { id: gnn, name: Good News Network, homepage: "https://www.goodnewsnetwork.org", region: world, type: goodnews, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Good news site; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.goodnewsnetwork.org/feed/", section: goodnews, cap: 5 } ] }
+  - { id: goodgoodgood, name: Goodgoodgood, homepage: "https://www.goodgoodgood.co", region: world, type: goodnews, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Good news site; not politically rated.", enabled: true,
+      feeds: [ { url: "https://www.goodgoodgood.co/articles/rss.xml", section: goodnews, cap: 5 } ] }

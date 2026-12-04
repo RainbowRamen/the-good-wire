@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Good Wire — Step 3 wireframes</title>
+<style>
+  :root{
+    --ink:#1d1d1f; --ink2:#55575c; --ink3:#8a8c91; --line:#d6d7db; --fill:#eceef1; --fill2:#f6f7f9;
+    --paper:#fff; --bg:#e4e6ea; --accent:#2f6fb3; --warn:#c96a00; --warnbg:#fff1df; --good:#2e7d4f; --goodbg:#e7f4ec;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:var(--font);color:var(--ink);font-size:15px;line-height:1.35}
+  header.page{max-width:1240px;margin:0 auto;padding:32px 24px 8px}
+  header.page h1{margin:0 0 6px;font-size:28px}
+  header.page p{margin:4px 0;color:var(--ink2);max-width:860px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--ink2)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  nav.toc{max-width:1240px;margin:8px auto 0;padding:0 24px;display:flex;gap:8px;flex-wrap:wrap}
+  nav.toc a{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);text-decoration:none}
+  section.group{max-width:1240px;margin:0 auto;padding:28px 24px}
+  section.group > h2{font-size:22px;margin:0 0 4px}
+  section.group > p.sub{margin:0 0 18px;color:var(--ink2)}
+  .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+  .frame-wrap{display:flex;flex-direction:column;gap:10px}
+  .frame-title{font-weight:600;font-size:14px}
+  .notes{font-size:13px;color:var(--ink2);max-width:390px;margin:0;padding-left:20px}
+  .notes li{margin:3px 0}
+
+  /* ---------- device frames ---------- */
+  .phone{width:390px;height:844px;background:var(--paper);border:10px solid #111;border-radius:48px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .statusbar{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:600}
+  .scroll{flex:1;overflow:hidden;padding:0 16px}
+  .tabbar{flex:none;height:78px;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:8px;background:rgba(250,250,252,.96)}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--ink3);width:64px}
+  .tab i{width:24px;height:24px;border-radius:6px;background:var(--fill);display:block}
+  .tab.on{color:var(--accent)} .tab.on i{background:var(--accent);opacity:.85}
+
+  .scaled{transform-origin:top left}
+  .tablet-holder{width:576px;height:768px}
+  .tablet{width:768px;height:1024px;background:var(--paper);border:12px solid #111;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;transform:scale(.75)}
+  .desk-holder{width:1080px;height:675px}
+  .desktop{width:1440px;height:900px;background:var(--paper);border:1px solid #999;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transform:scale(.75);box-shadow:0 10px 40px rgba(0,0,0,.15)}
+  .browserbar{height:40px;flex:none;background:#e9e9ec;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}
+  .browserbar b{width:12px;height:12px;border-radius:50%;background:#c9c9cc;display:block}
+  .browserbar .url{margin-left:16px;flex:0 0 420px;height:24px;background:#fff;border-radius:6px;font-size:12px;color:var(--ink3);display:flex;align-items:center;padding:0 10px}
+
+  /* ---------- shared UI pieces ---------- */
+  .topline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 8px}
+  .brand{font-weight:700;font-size:15px;letter-spacing:.2px;white-space:nowrap}
+  .wx{white-space:nowrap;display:flex;align-items:center;gap:6px;background:var(--fill2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}
+  .wx .ic{width:16px;height:16px;border-radius:50%;background:#c9ced6}
+  .wx b{font-variant-numeric:tabular-nums}
+  .iconbtn{width:32px;height:32px;border-radius:50%;background:var(--fill);display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink2);flex:none}
+  .updated{font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:6px}
+  .alert{background:var(--warnbg);border:1px solid #f1c48c;border-left:5px solid var(--warn);border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:13px}
+  .alert strong{display:block;font-size:14px;color:#7a3f00}
+  .alert .meta{color:#8a5a20;font-size:12px;margin-top:3px}
+  .alert.road{background:#eef3fa;border-color:#c5d6ee;border-left-color:var(--accent)}
+  .alert.road strong{color:#1f4b7a} .alert.road .meta{color:#4d6b8f}
+  .alert .more{float:right;font-size:12px;color:var(--ink2)}
+  h3.large{font-size:32px;margin:4px 0 0;letter-spacing:-.4px}
+  .date{color:var(--ink3);font-size:13px;margin-bottom:10px}
+  .sechead{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px}
+  .sechead h4{margin:0;font-size:19px}
+  .sechead a{font-size:13px;color:var(--accent)}
+  .digest{background:var(--fill2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .digest .k{font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;display:flex;justify-content:space-between}
+  .digest ol{margin:8px 0 0;padding-left:20px;font-size:14px}
+  .digest li{margin:4px 0}
+  .lead .img{height:190px;border-radius:14px;background:repeating-linear-gradient(45deg,#e3e5e9 0 10px,#eceef1 10px 20px);display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:12px}
+  .lead h5{font-size:20px;line-height:1.2;margin:10px 0 4px}
+  .lead p{margin:0 0 6px;color:var(--ink2);font-size:14px}
+  .meta{font-size:12px;color:var(--ink3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .meta .out{color:var(--ink2);font-weight:600}
+  .grp{font-size:11px;background:var(--fill);border-radius:999px;padding:2px 8px;color:var(--ink2)}
+  .pay{font-size:11px;border:1px dashed var(--ink3);border-radius:999px;padding:1px 7px;color:var(--ink2)}
+  .story{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .story .txt{flex:1;min-width:0}
+  .story h6{margin:0 0 4px;font-size:16px;line-height:1.25;font-weight:600}
+  .story .th{width:84px;height:84px;border-radius:10px;background:repeating-linear-gradient(45deg,#e3e5e9 0 8px,#eceef1 8px 16px);flex:none}
+  .story .th.fb{background:#dfe6ef;display:flex;align-items:flex-end;padding:6px;font-size:11px;font-weight:700;color:#4d6b8f}
+  .lean{font-size:11px;border-radius:6px;padding:2px 6px;font-weight:600;display:inline-flex;gap:4px;align-items:center}
+  .lean.l{background:#fde8e8;color:#9b2c2c} .lean.c{background:#ececf0;color:#4a4a52} .lean.r{background:#e6eefb;color:#234e8c} .lean.u{background:#fff;border:1px dashed #aaa;color:#666}
+  .basis{font-size:11px;color:var(--ink3)}
+  .goodrow{display:flex;gap:10px;overflow:hidden}
+  .goodcard{flex:0 0 150px;background:var(--goodbg);border:1px solid #cfe7d8;border-radius:12px;padding:10px;font-size:13px}
+  .goodcard .gi{height:64px;border-radius:8px;background:#d3eadc;margin-bottom:8px}
+  .goodcard b{display:block;line-height:1.25}
+  .chips{display:flex;gap:6px;overflow:hidden;padding:4px 0 8px;flex-wrap:nowrap}
+  .chip{flex:none;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:#fff;color:var(--ink2)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin:6px 0 10px}
+  .seg span{flex:1;text-align:center;font-size:13px;padding:6px 0;border-radius:7px;color:var(--ink2)}
+  .seg span.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);color:var(--ink);font-weight:600}
+  .search{height:36px;border-radius:10px;background:var(--fill);display:flex;align-items:center;padding:0 10px;color:var(--ink3);font-size:14px;margin:6px 0 4px}
+  .card{background:var(--fill2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+  .card .k{font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+  .linkrow{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+  .linkrow:first-of-type{border-top:0}
+  .linkrow span:last-child{color:var(--ink3)}
+  .picker{display:flex;align-items:center;justify-content:space-between;background:var(--fill2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 8px;font-size:15px}
+  .picker small{display:block;color:var(--ink3);font-size:12px}
+
+  /* sheets */
+  .dim{position:absolute;inset:0;background:rgba(0,0,0,.32)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#f2f2f7;border-radius:16px 16px 0 0;padding:8px 16px 28px;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+  .grabber{width:36px;height:5px;border-radius:3px;background:#c7c7cc;margin:0 auto 10px}
+  .sheet h4{margin:0 0 2px;font-size:17px;text-align:center}
+  .sheet .sub{text-align:center;color:var(--ink3);font-size:12px;margin-bottom:10px}
+  .list{background:#fff;border-radius:12px;margin:8px 0}
+  .li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid #e5e5ea;font-size:15px}
+  .li:first-child{border-top:0}
+  .li .r{color:var(--ink3);font-size:14px;display:flex;align-items:center;gap:6px}
+  .lbl{font-size:12px;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin:14px 4px 4px}
+  .toggle{width:46px;height:28px;border-radius:14px;background:#d1d1d6;position:relative;flex:none}
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.on{background:#34c759} .toggle.on::after{left:20px}
+  .slider{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,#34c759 0 70%,#d1d1d6 70%);position:relative;margin:0 6px}
+  .slider::after{content:"";position:absolute;left:70%;top:-10px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transform:translateX(-12px)}
+  .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+  .actions div{background:#fff;border-radius:12px;padding:10px 4px;text-align:center;font-size:12px;color:var(--ink2)}
+  .actions div i{display:block;width:22px;height:22px;margin:0 auto 4px;border-radius:6px;background:var(--fill)}
+  .note-pop{background:#fff;border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ink2);border:1px solid var(--line);margin:6px 0 4px}
+
+  /* larger layouts */
+  .tb-top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 20px 6px}
+  .tb-tabs{display:flex;gap:4px;background:var(--fill);border-radius:999px;padding:3px}
+  .tb-tabs span{font-size:13px;padding:6px 12px;border-radius:999px;color:var(--ink2)}
+  .tb-tabs span.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .tb-body{flex:1;overflow:hidden;padding:4px 24px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tile .img{height:120px;border-radius:12px;background:repeating-linear-gradient(45deg,#e3e5e9 0 10px,#eceef1 10px 20px)}
+  .tile h6{font-size:16px;margin:8px 0 4px;line-height:1.25}
+  .dk{display:grid;grid-template-columns:232px 1fr 340px;flex:1;overflow:hidden}
+  .side{border-right:1px solid var(--line);padding:18px 14px;background:#fafafb}
+  .side .brand{font-size:19px;margin:0 8px 16px}
+  .side .nv{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:15px;color:var(--ink2)}
+  .side .nv i{width:18px;height:18px;border-radius:5px;background:var(--fill);display:block}
+  .side .nv.on{background:#e6eefb;color:var(--accent);font-weight:600}
+  .side .nv.sub{padding-left:38px;font-size:14px}
+  .side .sep{height:1px;background:var(--line);margin:10px 6px}
+  .main{padding:18px 28px;overflow:hidden}
+  .rail{border-left:1px solid var(--line);padding:18px 18px;overflow:hidden;background:#fbfbfc}
+  .fc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:12px;margin-top:8px}
+  .fc div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 2px;font-variant-numeric:tabular-nums}
+  .fc b{display:block;font-size:15px}
+  .callout{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#7b3fe4;color:#fff;font-size:11px;font-weight:700;flex:none}
+  .anno{position:relative}
+  .anno > .callout{position:absolute;top:-6px;right:-6px;z-index:5}
+  .compare{max-width:1240px;margin:0 auto;padding:8px 24px 48px}
+  .compare table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+  .compare th,.compare td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+  .compare th{background:var(--fill2)}
+</style>
+</head>
+<body>
+
+<header class="page">
+  <h1>The Good Wire: wireframes (step 3)</h1>
+  <p>These are low-detail layouts showing <b>what goes where</b>, not final colours or fonts. The look gets its own design pass in step 5. Grey hatched boxes stand for photos. All headlines are placeholders.</p>
+  <p>Purple numbers <span class="callout">1</span> match the notes under each screen.</p>
+  <div class="legend">
+    <span><span class="lean l">Left</span><span class="lean c">Centre</span><span class="lean r">Right</span><span class="lean u">Unrated</span> outlet lean labels</span>
+    <span><span class="pay">May need subscription</span> The Press / The Post</span>
+    <span><span class="grp">+3 outlets</span> grouped coverage</span>
+  </div>
+</header>
+<nav class="toc">
+  <a href="#phone">Phone (390 px)</a><a href="#phone2">Phone: sheets and settings</a><a href="#tablet">Tablet (768 px)</a><a href="#desktop">Desktop (1440 px)</a><a href="#nav">How navigation changes by size</a>
+</nav>
+
+<!-- ======================= PHONE ======================= -->
+<section class="group" id="phone">
+  <h2>Phone</h2>
+  <p class="sub">An iPhone-style bottom tab bar with five tabs: <b>Today · Local · Browse · Saved · Search</b>. Big titles and comfortable tap targets, following Apple's guidelines.</p>
+  <div class="row">
+
+    <!-- P1 Today -->
+    <div class="frame-wrap">
+      <div class="frame-title">P1 · Today (home)</div>
+      <div class="phone">
+        <div class="statusbar"><span>7:42</span><span>●●● ▮</span></div>
+        <div class="scroll">
+          <div class="topline anno">
+            <span class="brand">The Good Wire</span>
+            <span class="wx"><span class="ic"></span>Woodend <b>14°</b> · gusty NW</span>
+            <span class="iconbtn" title="Settings">⚙</span>
+            <span class="callout">1</span>
+          </div>
+          <div class="alert anno"><span class="more">More ›</span><strong>Orange wind warning: Canterbury Plains</strong>Severe gales possible until 9 pm today.<div class="meta">Issued by MetService · 6:10 am</div><span class="callout">2</span></div>
+          <div class="anno">
+            <h3 class="large">Today</h3>
+            <div class="date" style="display:flex;justify-content:space-between">Saturday 5 December <span class="updated">Updated 7:17 am · ↻</span></div>
+            <span class="callout">3</span>
+          </div>
+          <div class="digest anno"><div class="k"><span>Morning digest · 5 things</span><span>⌄</span></div>
+            <ol><li>Headline-length summary of the top national story</li><li>Second top story in one line</li><li>Local: Waimakariri item in one line</li><li>World: one major headline</li><li>Good news: one uplifting item</li></ol><span class="callout">4</span></div>
+          <div class="sechead"><h4>Top in New Zealand</h4><a>See all</a></div>
+          <div class="lead anno"><div class="img">photo from the feed</div>
+            <h5>Lead national headline set large over two lines</h5>
+            <p>Short snippet, up to about 30 words, taken from the outlet's own feed…</p>
+            <div class="meta"><span class="out">RNZ</span>· 42 min ago <span class="grp">+3 outlets</span></div>
+            <span class="callout">5</span>
+          </div>
+          <div class="story"><div class="txt"><h6>Second national headline in two lines at most</h6><div class="meta"><span class="out">1News</span>· 1 h <span class="grp">+2</span></div></div><div class="th"></div></div>
+          <div class="story"><div class="txt"><h6>Third story from a source with no image</h6><div class="meta"><span class="out">Newsroom</span>· 2 h</div></div><div class="th fb">Newsroom</div></div>
+        </div>
+        <div class="tabbar"><div class="tab on"><i></i>Today</div><div class="tab"><i></i>Local</div><div class="tab"><i></i>Browse</div><div class="tab"><i></i>Saved</div><div class="tab"><i></i>Search</div></div>
+      </div>
+      <ol class="notes">
+        <li>Local weather for <i>your</i> region is always at the top. Tap for the 3-day forecast. ⚙ opens your settings.</li>
+        <li>The alerts banner shows severe weather, civil defence and major road closures. It is never hidden, not even in calm mode, and is shown word for word with who issued it.</li>
+        <li>"Updated 7:17 am" tells you when the news was last fetched. Pull down or tap ↻ to fetch the latest.</li>
+        <li>The morning digest is folded away after midday and can be opened again.</li>
+        <li>Grouped coverage: "+3 outlets" opens the other versions of the story (see P4). Stories without an image get a tidy tile in the outlet's colour.</li>
+      </ol>
+    </div>
+
+    <!-- P1b Today scrolled -->
+    <div class="frame-wrap">
+      <div class="frame-title">P1 · Today, scrolled down</div>
+      <div class="phone">
+        <div class="statusbar"><span>7:42</span><span>●●● ▮</span></div>
+        <div class="scroll">
+          <div class="alert" style="padding:6px 10px"><strong style="font-size:13px">Orange wind warning · Canterbury Plains ›</strong></div>
+          <div class="story"><div class="txt"><h6>Fourth national story with a story about schools</h6><div class="meta"><span class="out">Stuff</span>· 3 h</div></div><div class="th"></div></div>
+          <div class="story"><div class="txt"><h6>Fifth national story from The Press</h6><div class="meta"><span class="out">The Press</span>· 3 h <span class="pay">May need subscription</span></div></div><div class="th"></div></div>
+          <div class="sechead anno"><h4>Good news corner</h4><a>More</a><span class="callout">6</span></div>
+          <div class="goodrow"><div class="goodcard"><div class="gi"></div><b>Kererū numbers rise at local reserve</b><div class="meta">ODT · 5 h</div></div><div class="goodcard"><div class="gi"></div><b>Volunteers restore a coastal walkway</b><div class="meta">RNZ · 6 h</div></div><div class="goodcard"><div class="gi"></div><b>Placeholder</b></div></div>
+          <div class="sechead anno"><h4>Near you · Waimakariri</h4><a>Local ›</a><span class="callout">7</span></div>
+          <div class="story"><div class="txt"><h6>Local story from North Canterbury</h6><div class="meta"><span class="out">North Canterbury News</span>· 4 h</div></div><div class="th"></div></div>
+          <div class="sechead"><h4>Your interests</h4><a>Browse ›</a></div>
+          <div class="story"><div class="txt"><h6>Robotics headline from IEEE Spectrum</h6><div class="meta"><span class="out">IEEE Spectrum</span>· AI &amp; robotics · 2 h</div></div><div class="th"></div></div>
+          <div class="sechead"><h4>World</h4><a>See all</a></div>
+          <div class="story"><div class="txt"><h6>Major world headline</h6><div class="meta"><span class="out">BBC</span>· 1 h <span class="grp">+4</span></div></div><div class="th"></div></div>
+        </div>
+        <div class="tabbar"><div class="tab on"><i></i>Today</div><div class="tab"><i></i>Local</div><div class="tab"><i></i>Browse</div><div class="tab"><i></i>Saved</div><div class="tab"><i></i>Search</div></div>
+      </div>
+      <ol class="notes" start="6">
+        <li>The Good news corner is a swipeable row. Your good-news slider decides how much good news is mixed in everywhere else too.</li>
+        <li>Home finishes with short tasters of Local, Interests and World (Australia is smaller), each linking to its full section. While scrolling, the alert shrinks to one line but stays visible.</li>
+      </ol>
+    </div>
+
+    <!-- P2 Local -->
+    <div class="frame-wrap">
+      <div class="frame-title">P2 · Local</div>
+      <div class="phone">
+        <div class="statusbar"><span>7:43</span><span>●●● ▮</span></div>
+        <div class="scroll">
+          <div class="topline"><span class="brand"></span><span class="wx"><span class="ic"></span>Woodend <b>14°</b></span><span class="iconbtn">⚙</span></div>
+          <h3 class="large">Local</h3>
+          <div class="picker anno"><div><small>Your region</small>Woodend · Waimakariri, Canterbury</div><span>Change ›</span><span class="callout">1</span></div>
+          <div class="alert road anno"><strong>SH1 closed: Waimakariri Bridge, southbound</strong>Crash. Detour via Main North Road.<div class="meta">NZTA · updated 7:30 am</div><span class="callout">2</span></div>
+          <div class="card anno"><div class="k">Local official links</div>
+            <div class="linkrow"><span>Waimakariri District Council notices</span><span>↗</span></div>
+            <div class="linkrow"><span>Canterbury Civil Defence</span><span>↗</span></div>
+            <div class="linkrow"><span>ECan river levels and flood warnings</span><span>↗</span></div>
+            <div class="linkrow"><span>NZTA Journeys map</span><span>↗</span></div><span class="callout">3</span></div>
+          <div class="sechead"><h4>Waimakariri &amp; Christchurch</h4></div>
+          <div class="story"><div class="txt"><h6>Local headline about Rangiora</h6><div class="meta"><span class="out">North Canterbury News</span>· 2 h</div></div><div class="th"></div></div>
+          <div class="story"><div class="txt"><h6>Christchurch headline</h6><div class="meta"><span class="out">The Press</span>· 3 h <span class="pay">May need subscription</span> <span class="grp">+1 free</span></div></div><div class="th"></div></div>
+        </div>
+        <div class="tabbar"><div class="tab"><i></i>Today</div><div class="tab on"><i></i>Local</div><div class="tab"><i></i>Browse</div><div class="tab"><i></i>Saved</div><div class="tab"><i></i>Search</div></div>
+      </div>
+      <ol class="notes">
+        <li>Each person picks their own town on first open; it can be changed any time. Weather, alerts and local news all follow it.</li>
+        <li>Road closures near your region come from NZTA (state highways only).</li>
+        <li>Councils and Civil Defence publish no feeds, so they appear as one-tap links.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="group" id="phone2">
+  <h2>Phone: sections, sheets and settings</h2>
+  <p class="sub">The Browse tab holds the other sections. Tapping a story opens the original article. Pressing and holding a story, or tapping "+3 outlets", brings up a sheet from the bottom.</p>
+  <div class="row">
+
+    <!-- P3 Opinion -->
+    <div class="frame-wrap">
+      <div class="frame-title">P3 · Browse › Opinion</div>
+      <div class="phone">
+        <div class="statusbar"><span>7:44</span><span>●●● ▮</span></div>
+        <div class="scroll">
+          <div class="topline"><span style="color:var(--accent);font-size:15px">‹ Browse</span><span></span><span class="iconbtn">⚙</span></div>
+          <h3 class="large">Opinion</h3>
+          <div class="anno"><div class="seg"><span class="on">All</span><span>Left</span><span>Centre</span><span>Right</span><span>Unrated</span></div><span class="callout">1</span></div>
+          <div class="story anno"><div class="txt"><span class="lean r">Right</span> <span class="basis">Editor's assessment ⓘ</span><h6 style="margin-top:6px">Opinion headline from a right-leaning blog</h6><div class="meta"><span class="out">Kiwiblog</span>· Author name · 3 h</div></div><span class="callout">2</span></div>
+          <div class="note-pop">ⓘ <b>Why "Right"?</b> The author is a long-time centre-right commentator and the blog describes itself that way. <i>Editor's assessment; you can change this.</i></div>
+          <div class="story"><div class="txt"><span class="lean l">Left</span> <span class="basis">Editor's assessment ⓘ</span><h6 style="margin-top:6px">Opinion headline from a left-leaning blog</h6><div class="meta"><span class="out">The Standard</span>· 4 h</div></div></div>
+          <div class="story"><div class="txt"><span class="lean c">Centre</span> <span class="basis">MBFC, May 2026 ⓘ</span><h6 style="margin-top:6px">Opinion column from a mainstream outlet</h6><div class="meta"><span class="out">RNZ</span>· 5 h</div></div><div class="th"></div></div>
+          <div class="story"><div class="txt"><span class="lean u">Unrated</span><h6 style="margin-top:6px">Commentary from E-Tangata</h6><div class="meta"><span class="out">E-Tangata</span>· 1 d</div></div><div class="th"></div></div>
+        </div>
+        <div class="tabbar"><div class="tab"><i></i>Today</div><div class="tab"><i></i>Local</div><div class="tab on"><i></i>Browse</div><div class="tab"><i></i>Saved</div><div class="tab"><i></i>Search</div></div>
+      </div>
+      <ol class="notes">
+        <li>The lean filter works in every section; here it sits at the top because lean matters most for opinion.</li>
+        <li>Every opinion piece shows its outlet's lean and the basis for the rating. Tap ⓘ for the note explaining it.</li>
+      </ol>
+    </div>
+
+    <!-- P5 Interests + Browse -->
+    <div class="frame-wrap">
+      <div class="frame-title">P5 · Browse › Interests</div>
+      <div class="phone">
+        <div class="statusbar"><span>7:45</span><span>●●● ▮</span></div>
+        <div class="scroll">
+          <div class="topline"><span style="color:var(--accent);font-size:15px">‹ Browse</span><span></span><span class="iconbtn">⚙</span></div>
+          <h3 class="large">Interests</h3>
+          <div class="anno"><div class="chips"><span class="chip on">All</span><span class="chip">AI &amp; robotics</span><span class="chip">Maker &amp; 3D printing</span><span class="chip">Space</span></div><span class="callout">1</span></div>
+          <div class="chips" style="padding-top:0"><span class="chip">Health tech</span><span class="chip">PC &amp; console</span><span class="chip">Indie</span><span class="chip">Board &amp; card</span></div>
+          <div class="lead"><div class="img" style="height:150px">photo</div><h5 style="font-size:18px">Space headline from NASA or Rocket Lab</h5><div class="meta"><span class="out">Rocket Lab</span>· Space &amp; physics · 3 h</div></div>
+          <div class="story"><div class="txt"><h6>3D printing project write-up</h6><div class="meta"><span class="out">Hackaday</span>· Maker · 1 h</div></div><div class="th"></div></div>
+          <div class="story"><div class="txt"><h6>Board game review headline</h6><div class="meta"><span class="out">Shut Up &amp; Sit Down</span>· Board &amp; card · 6 h</div></div><div class="th"></div></div>
+          <div class="story"><div class="txt"><h6>Indie game spotlight</h6><div class="meta"><span class="out">itch.io</span>· Indie · 4 h</div></div><div class="th"></div></div>
+        </div>
+        <div class="tabbar"><div class="tab"><i></i>Today</div><div class="tab"><i></i>Local</div><div class="tab on"><i></i>Browse</div><div class="tab"><i></i>Saved</div><div class="tab"><i></i>Search</div></div>
+      </div>
+      <ol class="notes">
+        <li>Topic chips filter the section. Each person can hide topics they don't care about in settings. <b>The Browse tab itself</b> is a simple list: Opinion · Interests · Australia · World · Good news · Sources &amp; leans.</li>
+      </ol>
+    </div>
+
+    <!-- P4 Coverage sheet -->
+    <div class="frame-wrap">
+      <div class="frame-title">P4 · Story sheet (grouped coverage + actions)</div>
+      <div class="phone">
+        <div class="statusbar"><span>7:46</span><span>●●● ▮</span></div>
+        <div class="scroll" style="filter:blur(1px)">
+          <h3 class="large">Today</h3>
+          <div class="lead"><div class="img">photo</div><h5>Lead national headline</h5></div>
+        </div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="grabber"></div>
+          <h4>Lead national headline set large</h4>
+          <div class="sub">4 outlets covering this · free versions first</div>
+          <div class="list anno">
+            <div class="li"><span><b>RNZ</b><br><span class="meta">42 min ago</span></span><span class="r"><span class="lean c">Centre</span> ›</span></div>
+            <div class="li"><span><b>1News</b><br><span class="meta">1 h</span></span><span class="r"><span class="lean c">Centre</span> ›</span></div>
+            <div class="li"><span><b>Stuff</b><br><span class="meta">1 h</span></span><span class="r"><span class="lean l">Left</span> ›</span></div>
+            <div class="li"><span><b>The Press</b><br><span class="meta">2 h</span></span><span class="r"><span class="pay">May need subscription</span> ›</span></div>
+            <span class="callout">1</span>
+          </div>
+          <div class="actions anno"><div><i></i>Save</div><div><i></i>Share</div><div><i></i>Mute topic</div><div><i></i>Mute outlet</div><span class="callout">2</span></div>
+        </div>
+      </div>
+      <ol class="notes">
+        <li>Duplicate coverage is grouped into one story. The sheet lists every outlet, free ones first; paywalled versions are labelled or, where we can tell for sure (Herald Premium, ODT Premium), left out.</li>
+        <li>Save keeps the story on this device until you remove it. Mute hides a topic or outlet everywhere (undo in settings). The leans shown in the sheet are placeholders.</li>
+      </ol>
+    </div>
+
+    <!-- P6 Settings -->
+    <div class="frame-wrap">
+      <div class="frame-title">P6 · Settings (⚙), saved on this device</div>
+      <div class="phone" style="background:#f2f2f7">
+        <div class="statusbar"><span>7:47</span><span>●●● ▮</span></div>
+        <div class="scroll">
+          <div class="topline"><span></span><b>Settings</b><span style="color:var(--accent)">Done</span></div>
+          <div class="lbl">You</div>
+          <div class="list"><div class="li">Region<span class="r">Woodend ›</span></div></div>
+          <div class="lbl">How news feels</div>
+          <div class="list anno">
+            <div class="li"><span>Calm mode<br><span class="meta">Smaller images, upsetting stories lower. Alerts always shown.</span></span><span class="toggle"></span></div>
+            <div class="li" style="flex-wrap:wrap"><span style="width:100%">Good news</span><span class="meta">Less</span><span class="slider"></span><span class="meta">More</span></div>
+            <div class="li"><span>Fewer celebrity &amp; entertainment stories</span><span class="toggle on"></span></div>
+            <span class="callout">1</span>
+          </div>
+          <div class="lbl">Filter</div>
+          <div class="list anno">
+            <div class="li">Lean<span class="r">Left · Centre · Right · Unrated ›</span></div>
+            <div class="li">Interests<span class="r">7 of 8 ›</span></div>
+            <div class="li">Muted topics<span class="r">2 ›</span></div>
+            <div class="li">Muted outlets<span class="r">1 ›</span></div>
+            <span class="callout">2</span>
+          </div>
+          <div class="lbl">About</div>
+          <div class="list"><div class="li">Sources &amp; lean notes<span class="r">›</span></div><div class="li">Feed health<span class="r">148 of 150 OK ›</span></div><div class="li">Credits: MetService, GeoNet, Open-Meteo…<span class="r">›</span></div></div>
+        </div>
+      </div>
+      <ol class="notes">
+        <li>The per-person controls from the brief. All of them are stored on the device, so there are no logins.</li>
+        <li>Lean, interests and mutes. "Sources &amp; lean notes" lists every outlet with its rating and the reason for it.</li>
+      </ol>
+    </div>
+
+    <!-- P7 Calm mode -->
+    <div class="frame-wrap">
+      <div class="frame-title">P7 · Today with calm mode on</div>
+      <div class="phone">
+        <div class="statusbar"><span>7:48</span><span>●●● ▮</span></div>
+        <div class="scroll">
+          <div class="topline"><span class="brand">The Good Wire</span><span class="wx"><span class="ic"></span>Woodend <b>14°</b></span><span class="iconbtn">⚙</span></div>
+          <div class="alert anno"><strong>Orange wind warning: Canterbury Plains</strong>Severe gales possible until 9 pm today.<div class="meta">Issued by MetService · 6:10 am</div><span class="callout">1</span></div>
+          <h3 class="large">Today</h3>
+          <div class="date" style="display:flex;justify-content:space-between">Saturday 5 December <span class="updated">🌿 Calm mode on</span></div>
+          <div class="sechead"><h4>Top in New Zealand</h4></div>
+          <div class="story anno"><div class="txt"><h6>Lead national headline, now without a big photo</h6><div class="meta"><span class="out">RNZ</span>· 42 min <span class="grp">+3</span></div></div><div class="th" style="width:64px;height:64px"></div><span class="callout">2</span></div>
+          <div class="story"><div class="txt"><h6>Good-news story ranked higher</h6><div class="meta"><span class="out">ODT</span>· 5 h</div></div><div class="th" style="width:64px;height:64px"></div></div>
+          <div class="story"><div class="txt"><h6>Distressing story moved lower, shown as text only</h6><div class="meta"><span class="out">Stuff</span>· 2 h</div></div></div>
+          <div class="story"><div class="txt"><h6>Regular national story</h6><div class="meta"><span class="out">1News</span>· 3 h</div></div><div class="th" style="width:64px;height:64px"></div></div>
+        </div>
+        <div class="tabbar"><div class="tab on"><i></i>Today</div><div class="tab"><i></i>Local</div><div class="tab"><i></i>Browse</div><div class="tab"><i></i>Saved</div><div class="tab"><i></i>Search</div></div>
+      </div>
+      <ol class="notes">
+        <li>Alerts are never hidden.</li>
+        <li>There are no large images. Distressing stories drop lower and lose their photos, unless they're major or local.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= TABLET ======================= -->
+<section class="group" id="tablet">
+  <h2>Tablet (iPad portrait, 768 px)</h2>
+  <p class="sub">On iPad, the sections move to a tab bar across the top, and stories sit in two columns. In landscape, the desktop layout is used. Shown at 75% size.</p>
+  <div class="row">
+    <div class="frame-wrap">
+      <div class="tablet-holder"><div class="tablet scaled">
+        <div class="statusbar"><span>7:42  Sat 5 Dec</span><span>▮</span></div>
+        <div class="tb-top">
+          <span class="brand" style="font-size:18px">The Good Wire</span>
+          <div class="tb-tabs"><span class="on">Today</span><span>Local</span><span>Opinion</span><span>Interests</span><span>Australia</span><span>World</span><span>Good news</span><span>Saved</span></div>
+          <span style="display:flex;gap:8px"><span class="iconbtn">⌕</span><span class="iconbtn">⚙</span></span>
+        </div>
+        <div class="tb-body">
+          <div style="display:flex;gap:12px;align-items:stretch">
+            <div class="alert" style="flex:1;margin:0"><strong>Orange wind warning: Canterbury Plains</strong>Severe gales possible until 9 pm. <span class="meta" style="display:inline">· MetService 6:10 am</span></div>
+            <div class="wx" style="border-radius:12px;padding:8px 14px;flex-direction:column;align-items:flex-start;gap:2px"><span>Woodend</span><b style="font-size:22px">14°</b><span class="meta">gusty NW · H 19° L 9°</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:end;margin-top:10px"><h3 class="large">Today</h3><span class="updated">Updated 7:17 am · ↻ Refresh</span></div>
+          <div class="grid2" style="margin-top:10px">
+            <div>
+              <div class="lead"><div class="img" style="height:230px">photo</div><h5>Lead national headline set large</h5><p>Snippet up to about 30 words from the feed…</p><div class="meta"><span class="out">RNZ</span>· 42 min <span class="grp">+3 outlets</span></div></div>
+              <div class="story"><div class="txt"><h6>Second national story</h6><div class="meta"><span class="out">1News</span>· 1 h</div></div><div class="th"></div></div>
+              <div class="story"><div class="txt"><h6>Third national story</h6><div class="meta"><span class="out">The Press</span>· 2 h <span class="pay">May need subscription</span></div></div><div class="th"></div></div>
+            </div>
+            <div>
+              <div class="digest"><div class="k"><span>Morning digest · 5 things</span><span>⌄</span></div><ol><li>Top national story in one line</li><li>Second story in one line</li><li>Local item</li><li>World headline</li><li>Good news item</li></ol></div>
+              <div class="sechead"><h4>Good news corner</h4></div>
+              <div class="goodrow"><div class="goodcard"><div class="gi"></div><b>Uplifting local story</b></div><div class="goodcard"><div class="gi"></div><b>Uplifting world story</b></div></div>
+              <div class="sechead"><h4>Near you</h4></div>
+              <div class="story"><div class="txt"><h6>Local North Canterbury story</h6><div class="meta"><span class="out">North Canterbury News</span>· 4 h</div></div><div class="th"></div></div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <ol class="notes" style="max-width:576px">
+        <li>The same content as the phone, arranged in two columns: the main stories on the left, with the digest, good news and local news on the right.</li>
+        <li>The weather gets its own card next to the alert, because there's room.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DESKTOP ======================= -->
+<section class="group" id="desktop">
+  <h2>Desktop (1440 px)</h2>
+  <p class="sub">A sidebar for sections on the left, the news in the middle, and weather, alerts and good news in a right-hand column. Shown at 75% size.</p>
+  <div class="desk-holder"><div class="desktop scaled">
+    <div class="browserbar"><b></b><b></b><b></b><span class="url">thegoodwire.…workers.dev</span></div>
+    <div class="dk">
+      <aside class="side">
+        <div class="brand">The Good Wire</div>
+        <div class="search" style="margin:0 4px 12px">⌕ Search 30 days of news</div>
+        <div class="nv on"><i></i>Today</div>
+        <div class="nv"><i></i>Local</div>
+        <div class="nv"><i></i>Opinion</div>
+        <div class="nv"><i></i>Interests</div>
+        <div class="nv sub">AI &amp; robotics</div><div class="nv sub">Maker &amp; 3D printing</div><div class="nv sub">Space &amp; physics</div><div class="nv sub">Health tech</div><div class="nv sub">Games</div>
+        <div class="nv"><i></i>Australia</div>
+        <div class="nv"><i></i>World</div>
+        <div class="nv"><i></i>Good news</div>
+        <div class="sep"></div>
+        <div class="nv"><i></i>Saved <span style="margin-left:auto" class="grp">4</span></div>
+        <div class="nv"><i></i>Settings</div>
+        <div class="nv"><i></i>Sources &amp; leans</div>
+      </aside>
+      <main class="main">
+        <div class="alert" style="margin-top:0"><span class="more">Details ›</span><strong>Orange wind warning: Canterbury Plains north of Christchurch</strong>Severe gales possible until 9 pm today. <span class="meta" style="display:inline">· Issued by MetService 6:10 am</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:end"><div><h3 class="large">Today</h3><div class="date">Saturday 5 December</div></div><span class="updated">Updated 7:17 am · ↻ Refresh · Calm mode ○</span></div>
+        <div class="digest" style="margin-bottom:14px"><div class="k"><span>Morning digest · 5 things</span><span>⌄</span></div><ol style="columns:2;column-gap:32px"><li>Top national story in one line</li><li>Second national story</li><li>Local Waimakariri item</li><li>Major world headline</li><li>Good news item</li></ol></div>
+        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:24px">
+          <div class="lead"><div class="img" style="height:280px">photo from the feed</div><h5 style="font-size:24px">Lead national headline set large over two lines</h5><p>Snippet up to about 30 words from the outlet's feed…</p><div class="meta"><span class="out">RNZ</span>· 42 min <span class="grp">+3 outlets</span></div></div>
+          <div>
+            <div class="story" style="border-top:0;padding-top:0"><div class="txt"><h6>Second national story</h6><div class="meta"><span class="out">1News</span>· 1 h <span class="grp">+2</span></div></div><div class="th"></div></div>
+            <div class="story"><div class="txt"><h6>Third national story</h6><div class="meta"><span class="out">Newsroom</span>· 2 h</div></div><div class="th fb">Newsroom</div></div>
+            <div class="story"><div class="txt"><h6>Fourth national story</h6><div class="meta"><span class="out">The Press</span>· 2 h <span class="pay">May need subscription</span></div></div><div class="th"></div></div>
+            <div class="story"><div class="txt"><h6>Fifth national story</h6><div class="meta"><span class="out">Stuff</span>· 3 h</div></div><div class="th"></div></div>
+          </div>
+        </div>
+        <div class="sechead"><h4>Your interests</h4><a>See all</a></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+          <div class="tile"><div class="img"></div><h6>AI &amp; robotics headline</h6><div class="meta"><span class="out">IEEE Spectrum</span>· 2 h</div></div>
+          <div class="tile"><div class="img"></div><h6>3D printing headline</h6><div class="meta"><span class="out">Hackaday</span>· 1 h</div></div>
+          <div class="tile"><div class="img"></div><h6>Space headline</h6><div class="meta"><span class="out">NASA</span>· 3 h</div></div>
+          <div class="tile"><div class="img"></div><h6>Board game headline</h6><div class="meta"><span class="out">SU&amp;SD</span>· 6 h</div></div>
+        </div>
+      </main>
+      <aside class="rail">
+        <div class="card" style="margin-top:0"><div class="k">Weather · Woodend</div>
+          <div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:50%;background:#c9ced6;display:block"></span><div><b style="font-size:30px;font-variant-numeric:tabular-nums">14°</b><div class="meta">Gusty north-west · feels like 11°</div></div></div>
+          <div class="fc"><div>Now<b>14°</b></div><div>Sun<b>19°/9°</b></div><div>Mon<b>16°/7°</b></div><div>Tue<b>21°/10°</b></div></div>
+          <div class="meta" style="margin-top:6px">Weather: Open-Meteo</div>
+        </div>
+        <div class="card"><div class="k">Roads &amp; alerts near you</div>
+          <div class="linkrow"><span>SH1 closed southbound, Waimakariri Bridge</span><span>NZTA</span></div>
+          <div class="linkrow"><span>No civil defence emergencies</span><span>✓</span></div>
+          <div class="linkrow"><span>Local official links</span><span>›</span></div>
+        </div>
+        <div class="sechead"><h4>Good news corner</h4></div>
+        <div class="story" style="border-top:0;padding-top:0"><div class="txt"><h6>Kererū numbers rise at a local reserve</h6><div class="meta"><span class="out">ODT</span>· 5 h</div></div><div class="th" style="width:64px;height:64px;background:#d3eadc"></div></div>
+        <div class="story"><div class="txt"><h6>Volunteers restore a coastal walkway</h6><div class="meta"><span class="out">RNZ</span>· 6 h</div></div><div class="th" style="width:64px;height:64px;background:#d3eadc"></div></div>
+        <div class="sechead"><h4>World</h4></div>
+        <div class="story" style="border-top:0;padding-top:0"><div class="txt"><h6>Major world headline</h6><div class="meta"><span class="out">BBC</span>· 1 h <span class="grp">+4</span></div></div></div>
+      </aside>
+    </div>
+  </div></div>
+  <ol class="notes" style="max-width:1080px;margin-top:10px">
+    <li>The sidebar shows every section at once, with the Interests topics beneath it. Search is always in reach.</li>
+    <li>The right-hand column keeps weather, road and civil defence status, good news and world headlines in view while you read.</li>
+    <li>Clicking a story opens the original article in a new tab. Clicking "+3 outlets" opens the same coverage panel as on the phone.</li>
+  </ol>
+</section>
+
+<section class="compare" id="nav">
+  <h2 style="font-size:22px">How navigation changes by size</h2>
+  <table>
+    <tr><th></th><th>Phone</th><th>Tablet</th><th>Desktop</th></tr>
+    <tr><td>Sections</td><td>Bottom tab bar (Today, Local, Browse, Saved, Search); Browse lists the rest</td><td>Tab bar across the top</td><td>Sidebar on the left</td></tr>
+    <tr><td>Weather</td><td>Small pill at the top; tap for 3 days</td><td>Card next to the alert</td><td>Card in the right-hand column with a 3-day forecast</td></tr>
+    <tr><td>Alerts</td><td>Banner under the header; shrinks to one line while scrolling</td><td>Full-width banner</td><td>Banner above the news</td></tr>
+    <tr><td>Stories</td><td>One column</td><td>Two columns</td><td>A lead story plus a list, with interest tiles below</td></tr>
+    <tr><td>Story actions</td><td>Bottom sheet</td><td>Pop-over panel</td><td>Pop-over panel</td></tr>
+    <tr><td>Refresh</td><td>Pull down or ↻</td><td>↻ Refresh</td><td>↻ Refresh</td></tr>
+  </table>
+</section>
+
+</body>
+</html>

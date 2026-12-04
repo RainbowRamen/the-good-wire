@@ -1,0 +1,188 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
+import { canonicalUrl, decodeEntities, hashId, makeSnippet, stripHtml, fold } from '../src/shared/text.ts';
+import { tagRegions, findTown, TOWNS } from '../src/shared/places.ts';
+import { classify } from '../src/shared/classify.ts';
+import { groupStories, keyTokens } from '../src/shared/group.ts';
+import { DEFAULT_PREFS, filterStories, prepare, hideImage } from '../src/shared/rank.ts';
+import { buildDigest, digestOpenByDefault } from '../src/shared/digest.ts';
+import { pointInPolygon, distanceKm } from '../src/shared/geo.ts';
+import { validateSources } from '../src/shared/sources.ts';
+import { NOW, OUTLETS, story } from './helpers.ts';
+
+describe('sources.yaml', () => {
+  it('is valid', () => {
+    const raw = parse(readFileSync('sources.yaml', 'utf8'));
+    expect(validateSources(raw)).toEqual([]);
+  });
+  it('keeps The Spinoff and paid-only outlets switched off', () => {
+    const raw = parse(readFileSync('sources.yaml', 'utf8'));
+    const byId = Object.fromEntries(raw.outlets.map((o: { id: string }) => [o.id, o]));
+    expect(byId.spinoff.enabled).toBe(false);
+    expect(byId.businessdesk.enabled).toBe(false);
+  });
+  it('explains problems in plain words', () => {
+    const p = validateSources({ settings: {}, outlets: [{ id: 'Bad Id', name: 'x', homepage: 'nope', region: 'mars', paywall: 'free', lean: 'up', enabled: 'yes', feeds: [] }] });
+    expect(p.join('\n')).toMatch(/lowercase/);
+    expect(p.join('\n')).toMatch(/lean/);
+    expect(p.join('\n')).toMatch(/at least one feed/);
+  });
+});
+
+describe('text helpers', () => {
+  it('strips HTML and decodes entities', () => {
+    expect(stripHtml('<p>Kia ora &amp; <b>welcome</b>&#8217;s</p><script>x()</script>')).toBe('Kia ora & welcome’s');
+    expect(decodeEntities('Kaik&omacr;ura')).toBe('Kaikōura');
+  });
+  it('makes short snippets at a word boundary', () => {
+    const s = makeSnippet('word '.repeat(100), 50);
+    expect(s.length).toBeLessThanOrEqual(51);
+    expect(s.endsWith('…')).toBe(true);
+    expect(makeSnippet('Short text. The post Hello appeared first on Some Blog.')).toBe('Short text.');
+  });
+  it('removes tracking from links and hashes them consistently', () => {
+    expect(canonicalUrl('http://a.nz/x?utm_source=rss&id=3#top')).toBe('https://a.nz/x?id=3');
+    expect(hashId('abc')).toBe(hashId('abc'));
+    expect(hashId('abc')).not.toBe(hashId('abd'));
+  });
+  it('folds macrons', () => expect(fold('Whangārei, Kaikōura!')).toBe('whangarei kaikoura'));
+});
+
+describe('place tagging', () => {
+  it('finds Waimakariri towns', () => {
+    expect(tagRegions('Flooding in Kaiapoi and Rangiora')).toEqual(expect.arrayContaining(['canterbury', 'waimakariri']));
+  });
+  it('handles macrons', () => expect(tagRegions('Kaikōura road reopens')).toContain('kaikoura'));
+  it('ignores famous people and foreign places with town names', () => {
+    expect(tagRegions('Lewis Hamilton wins in Monaco')).not.toContain('waikato');
+    expect(tagRegions('Nelson Mandela remembered')).not.toContain('nelson-tasman');
+    expect(tagRegions('Oxford University study on sleep')).not.toContain('canterbury');
+  });
+  it('accepts ambiguous names used as places', () => {
+    expect(tagRegions('Oxford school gets new hall')).toContain('waimakariri');
+    expect(tagRegions('Crash closes road in Hamilton')).toContain('waikato');
+  });
+  it('defaults to Woodend', () => {
+    expect(findTown('nope').id).toBe('woodend');
+    expect(TOWNS.length).toBeGreaterThan(60);
+  });
+});
+
+describe('classification', () => {
+  it('scores good news', () => {
+    const s = classify('Volunteers rescue stranded dolphins in heartwarming effort', '');
+    expect(s.good).toBeGreaterThan(0.6);
+    expect(s.distress).toBe(0);
+  });
+  it('does not mistake bad news with upbeat words for good news', () => {
+    expect(classify('Award-winning civil construction business insolvent, administrators appointed', '').good).toBeLessThan(0.4);
+    expect(classify('Pawn shop discovery provides breakthrough in burglary case', '').good).toBeLessThan(0.6);
+    expect(classify('Award-winning former cop jailed for stealing police handgun', '').good).toBeLessThan(0.4);
+  });
+  it('scores distressing news', () => {
+    const s = classify('Two killed in fatal crash', 'Police say a man died at the scene.');
+    expect(s.distress).toBeGreaterThan(0.6);
+    expect(s.good).toBeLessThan(0.2);
+    expect(s.categories).toContain('crime');
+  });
+  it('spots celebrity stories', () => {
+    expect(classify('Taylor Swift announces tour', '').celeb).toBe(true);
+    expect(classify('Council approves budget', '').celeb).toBe(false);
+  });
+  it('tags topics', () => {
+    expect(classify('All Blacks name squad', '').categories).toContain('sport');
+    expect(classify('Heavy rain warning for Canterbury', '').categories).toContain('weather');
+  });
+  it('treats good-news sources as good', () => expect(classify('Something', '', [], { goodSource: true }).good).toBeGreaterThanOrEqual(0.85));
+});
+
+describe('grouping duplicate coverage', () => {
+  it('groups the same event from different outlets, free version first', () => {
+    const a = story({ outlet: 'thepress', title: 'Strong winds close State Highway 1 near Kaiapoi', paywall: 'maybe', image: 'https://x/1.jpg' });
+    const b = story({ outlet: 'rnz', title: 'State Highway 1 closed near Kaiapoi due to strong winds' });
+    const c = story({ outlet: 'stuff', title: 'Kaiapoi: strong winds force SH1 closure, State Highway 1 shut' });
+    const d = story({ outlet: 'bbc', title: 'Election results announced in Germany' });
+    const groups = groupStories([a, b, c, d]);
+    expect(groups).toHaveLength(2);
+    const g = groups.find((x) => x.stories.length > 1)!;
+    expect(g.stories).toHaveLength(3);
+    expect(g.lead.paywall).toBe('free');
+    expect(g.stories.at(-1)!.outlet).toBe('thepress');
+  });
+  it('does not group stories days apart', () => {
+    const a = story({ title: 'Strong winds close State Highway 1 near Kaiapoi', published: NOW });
+    const b = story({ outlet: 'stuff', title: 'Strong winds close State Highway 1 near Kaiapoi', published: NOW - 4 * 86400_000 });
+    expect(groupStories([a, b])).toHaveLength(2);
+  });
+  it('keeps one version per outlet', () => {
+    const a = story({ outlet: 'rnz', title: 'Budget surplus forecast by Treasury officials' });
+    const b = story({ outlet: 'rnz', title: 'Treasury officials forecast budget surplus' });
+    expect(groupStories([a, b])[0].stories).toHaveLength(1);
+  });
+  it('ignores filler words', () => expect([...keyTokens('The latest: what we know about the storm')]).toEqual(['know', 'storm']));
+});
+
+describe('personal filtering and ranking', () => {
+  it('filters muted outlets, topics and leans', () => {
+    const list = [
+      story({ outlet: 'kiwiblog', section: 'opinion' }),
+      story({ outlet: 'rnz', title: 'Rugby final tonight', categories: ['sport'] }),
+      story({ outlet: 'rnz', title: 'Budget news' }),
+      story({ outlet: 'spinoff' }), // disabled outlet
+    ];
+    const out = filterStories(list, { ...DEFAULT_PREFS, leans: ['centre', 'left', 'unrated'], mutedTopics: ['sport'] }, OUTLETS);
+    expect(out.map((s) => s.title)).toEqual(['Budget news']);
+  });
+  it('mutes free words', () => {
+    const out = filterStories([story({ title: 'Royal visit to Auckland' })], { ...DEFAULT_PREFS, mutedTopics: ['royal'] }, OUTLETS);
+    expect(out).toHaveLength(0);
+  });
+  it('the good-news slider lifts good stories', () => {
+    const plain = story({ title: 'Council meeting on Tuesday', good: 0.3 });
+    const happy = story({ title: 'Kererū numbers soar thanks to volunteers', good: 0.9, published: NOW - 3 * 3600_000 });
+    const low = prepare([plain, happy], { ...DEFAULT_PREFS, goodLevel: 0 }, OUTLETS, { now: NOW });
+    const high = prepare([plain, happy], { ...DEFAULT_PREFS, goodLevel: 1 }, OUTLETS, { now: NOW });
+    expect(low[0].lead.id).toBe(plain.id);
+    expect(high[0].lead.id).toBe(happy.id);
+  });
+  it('calm mode ranks distressing stories lower unless major or local, and hides their photos', () => {
+    const sad = story({ title: 'Man killed in attack overseas', distress: 0.9, image: 'https://x/a.jpg' });
+    const ok = story({ title: 'Library opening hours extended', published: NOW - 4 * 3600_000 });
+    const calm = { ...DEFAULT_PREFS, calm: true };
+    const r = prepare([sad, ok], calm, OUTLETS, { now: NOW });
+    expect(r[0].lead.id).toBe(ok.id);
+    expect(hideImage(r[1], calm)).toBe(true);
+    const localSad = { ...sad, id: 'local', regions: ['waimakariri'] };
+    const r2 = prepare([localSad, ok], calm, OUTLETS, { now: NOW, localRegions: ['canterbury', 'waimakariri'] });
+    expect(r2[0].lead.id).toBe('local');
+  });
+  it('reduces celebrity stories by default', () => {
+    const celeb = story({ title: 'Pop star wedding photos', celeb: true });
+    const news = story({ title: 'Water restrictions eased', published: NOW - 5 * 3600_000 });
+    expect(prepare([celeb, news], DEFAULT_PREFS, OUTLETS, { now: NOW })[0].lead.id).toBe(news.id);
+  });
+});
+
+describe('morning digest', () => {
+  it('picks two national, one local, one world and one good story without repeats', () => {
+    const g = (title: string) => groupStories([story({ title })])[0];
+    const nz = [g('Alpha national story'), g('Bravo national story'), g('Charlie national story')];
+    const d = buildDigest({ nz, local: [nz[0], g('Delta local story')], world: [g('Echo world story')], good: [g('Foxtrot good story')] });
+    expect(d.map((x) => x.label)).toEqual(['New Zealand', 'New Zealand', 'Local', 'World', 'Good news']);
+    expect(d[2].group.lead.title).toBe('Delta local story');
+  });
+  it('is open in the NZ morning only', () => {
+    expect(digestOpenByDefault(new Date('2026-12-04T19:00:00Z'))).toBe(true);  // 8am NZDT
+    expect(digestOpenByDefault(new Date('2026-12-05T02:00:00Z'))).toBe(false); // 3pm NZDT
+  });
+});
+
+describe('geo', () => {
+  it('detects points inside a polygon', () => {
+    const ring: [number, number][] = [[-43.0, 172.0], [-43.0, 173.0], [-43.6, 173.0], [-43.6, 172.0]];
+    expect(pointInPolygon(-43.32, 172.66, ring)).toBe(true);
+    expect(pointInPolygon(-45.87, 170.5, ring)).toBe(false);
+  });
+  it('measures distance', () => expect(distanceKm(-43.32, 172.66, -43.53, 172.64)).toBeGreaterThan(20));
+});

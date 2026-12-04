@@ -1,0 +1,47 @@
+{
+  "name": "the-good-wire",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A calm, free, private news app for family and friends in New Zealand.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "sources": "node scripts/build-sources.ts",
+    "dev:app": "npm run sources && vite",
+    "dev:server": "wrangler dev --port 8787 --test-scheduled",
+    "db:local": "wrangler d1 migrations apply good-wire --local",
+    "fetch": "npm run sources && node src/fetcher/run.ts",
+    "fetch:local": "npm run fetch -- --target=local",
+    "alerts:local": "node scripts/trigger-alerts.ts",
+    "build": "npm run sources && vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "npm run sources && vitest run",
+    "test:watch": "vitest",
+    "e2e": "npm run build && playwright test",
+    "deploy": "npm run build && wrangler d1 migrations apply good-wire --remote && wrangler deploy",
+    "setup:cloudflare": "node scripts/setup-cloudflare.ts",
+    "icons": "node scripts/make-icons.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "@playwright/test": "^1.65.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/node": "^26.6.11",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "yaml": "^2.9.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261201.1": true
+  }
+}

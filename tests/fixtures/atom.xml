@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Atom Test</title>
+  <entry>
+    <title type="html">Scientists find new species of gecko in Fiordland</title>
+    <link rel="alternate" href="https://atom.example.org/articles/gecko-123"/>
+    <link rel="enclosure" type="image/jpeg" href="https://atom.example.org/gecko.jpg"/>
+    <published>2026-12-04T03:00:00Z</published>
+    <summary>Researchers say the discovery is a conservation success.</summary>
+    <category term="Environment"/>
+  </entry>
+</feed>

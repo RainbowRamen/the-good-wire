@@ -1,0 +1,196 @@
+{
+ "response": {
+  "roadevent": [
+   {
+    "alternativeRoute": "Not applicable.",
+    "eventComments": "Due to a slip at Lake Gunn, State Highway 94 is closed. Road users are advised to avoid the area or delay your journey if possible. An update is expected at 10:30am.",
+    "eventCreated": "2026-12-05T06:40:23.917+13:00",
+    "eventDescription": "Slip",
+    "eventIsland": "South Island",
+    "eventModified": "2026-12-05T08:36:50.537+13:00",
+    "eventType": "Area Warning",
+    "expectedResolution": "Until further notice",
+    "geometry": "MULTILINESTRING ((168.0839200000288 -44.894580086436186, 168.09615000002933 -44.88192008644455, 168.10226000003058 -44.8532200864639, 168.11027000003094 -44.84430008646972, 168.11738000003183 -44.82455008648275, 168.11549000003222 -44.81574008648866, 168.1103300000325 -44.80992008649261, 168.09561000003245 -44.813460086490636))",
+    "id": 569585,
+    "impact": "Road Closed",
+    "informationSource": "NZTA",
+    "journey": {
+     "id": 124,
+     "name": "SH94",
+     "startLatitude": -46.09888560374876,
+     "startLongitude": 168.9459076133976,
+     "endLatitude": -44.763381580908884,
+     "endLongitude": 167.97333646155025,
+     "time": "00:00:00"
+    },
+    "journeyLeg": {
+     "name": "Fiordland National Park to Homer Tunnel",
+     "totalLength": 77.26700000000001,
+     "sequenceNumber": 0,
+     "time": "00:00:00",
+     "effectiveSpeedLimit": 0,
+     "coverage": 0,
+     "flow": 0,
+     "freeFlowTime": 0
+    },
+    "locationArea": "SH 94 Te Anau to Milford",
+    "locations": "094-0212/03.39-B - 094-0212/15.31-B   PLATO CREEK BRIDGE TO NA to NA TO NA",
+    "planned": false,
+    "region": {
+     "id": 14,
+     "name": "Southland"
+    },
+    "startDate": "2026-12-05T06:00:00+13:00",
+    "status": "Active",
+    "supplier": "Official",
+    "way": {
+     "id": 1165,
+     "name": "094"
+    }
+   },
+   {
+    "alternativeRoute": "No detour available.",
+    "eventComments": "Due to a slip, SH6 is closed between Lake Hawea and Makarora. Road users are advised to delay their journey.",
+    "eventCreated": "2026-12-05T04:48:00.387+13:00",
+    "eventDescription": "Slip",
+    "eventIsland": "South Island",
+    "eventModified": "2026-12-05T07:54:48.733+13:00",
+    "eventType": "Area Warning",
+    "expectedResolution": "Until further notice",
+    "geometry": "MULTILINESTRING ((169.23131000004798 -44.23182008679923, 169.21843000004733 -44.25183008678967, 169.20730000004713 -44.25960008678604, 169.20059000004682 -44.26983008678108, 169.20232000004623 -44.28503008677341, 169.1957000000458 -44.29790008676707, 169.19764000004548 -44.3061600867628, 169.1723200000442 -44.34531008674315, 169.16972000004395 -44.35396008673869, 169.17855000004357 -44.36071008673496, 169.18624000004274 -44.380960086724116, 169.1879100000421 -44.39786008671509, 169.18297000004085 -44.43115008669719, 169.20790000004 -44.44799008668747, 169.2404600000394 -44.45763008668147, 169.24725000003903 -44.466040086676706, 169.2470800000373 -44.51225008665074, 169.25058000003688 -44.52236008664489, 169.2380100000356 -44.55868008662418, 169.25041000003424 -44.59253008660405, 169.24379000003393 -44.602880086598034, 169.24765000003362 -44.61039008659346))",
+    "id": 569584,
+    "impact": "Road Closed",
+    "informationSource": "Police",
+    "journey": {
+     "id": 107,
+     "name": "SH6",
+     "startLatitude": -44.1074440498717,
+     "startLongitude": 169.35472275957437,
+     "endLatitude": -45.2512495904617,
+     "endLongitude": 168.75074474754044,
+     "time": "00:00:00"
+    },
+    "journeyLeg": {
+     "name": "Makarora to Albert Town",
+     "totalLength": 33.1,
+     "sequenceNumber": 0,
+     "time": "00:00:00",
+     "effectiveSpeedLimit": 0,
+     "coverage": 0,
+     "flow": 0,
+     "freeFlowTime": 0
+    },
+    "locationArea": "SH 6 Makarora, between Lake Hawea and Makarora",
+    "locations": "006-0828/04.41-B - 006-0866/14.79-B   BRADY CREEK BRIDGE TO WHARF CREEK BRIDGE to DINNER CK TO HAWEA",
+    "planned": false,
+    "region": {
+     "id": 13,
+     "name": "Otago"
+    },
+    "startDate": "2026-12-05T04:47:58.040+13:00",
+    "status": "Active",
+    "supplier": "Official",
+    "way": {
+     "id": 973,
+     "name": "006"
+    }
+   },
+   {
+    "alternativeRoute": "Detour via Boyne Street, Foyle Street, Onslow Street",
+    "endDate": "2026-12-06T13:00:00.933+13:00",
+    "eventComments": "Due to a public event, the road will be closed  between Liffey Street and Palmer Street on Sunday 6th December between 11am and 1pm. Take extra care and expect some delays whilst this event is underway. ",
+    "eventCreated": "2026-10-21T16:13:23.097+13:00",
+    "eventDescription": "Public Event",
+    "eventIsland": "South Island",
+    "eventModified": "2026-11-27T06:49:48.373+13:00",
+    "eventType": "Area Warning",
+    "expectedResolution": "06/12/2026 13:00",
+    "geometry": "MULTILINESTRING ((168.3363599999518 -46.59819008455561, 168.3451599999518 -46.60019008455187))",
+    "id": 565126,
+    "impact": "Caution",
+    "informationSource": "NZTA",
+    "journey": {
+     "id": 122,
+     "name": "SH1",
+     "startLatitude": -46.11739843403891,
+     "startLongitude": 169.16289820509056,
+     "endLatitude": -46.48997626309877,
+     "endLongitude": 168.3837775136036,
+     "time": "00:00:00"
+    },
+    "journeyLeg": {
+     "name": "Awarua to Bluff",
+     "totalLength": 19.734133646101064,
+     "sequenceNumber": 0,
+     "time": "00:00:00",
+     "effectiveSpeedLimit": 0,
+     "coverage": 0,
+     "flow": 0,
+     "freeFlowTime": 0
+    },
+    "locationArea": "SH 1 Bluff, between Liffey Street and Palmer Street",
+    "locations": "01S-0933/17.03-B - 01S-0933/17.81-B   NA TO STIRLING PT RS953/END SH1",
+    "planned": true,
+    "region": {
+     "id": 14,
+     "name": "Southland"
+    },
+    "startDate": "2026-12-06T11:00:00.933+13:00",
+    "status": "Scheduled",
+    "supplier": "Official",
+    "way": {
+     "id": 1145,
+     "name": "01S"
+    }
+   },
+   {
+    "alternativeRoute": "Not Applicable",
+    "endDate": "2026-12-11T18:00:00+13:00",
+    "eventComments": "Due to stabilisation works, there will be Stop/Go traffic management with a 30km/h speed restriction in place from Wednesday 2nd December to Friday 4th December and from Monday 7th December to Friday 11th December between 7am and 6pm. Plan your journey accordingly and expect 5 minute delays.",
+    "eventCreated": "2026-11-26T10:07:36.973+13:00",
+    "eventDescription": "Maintenance",
+    "eventIsland": "South Island",
+    "eventModified": "2026-12-03T08:30:53.650+13:00",
+    "eventType": "Area Warning",
+    "expectedResolution": "Until further notice",
+    "geometry": "MULTILINESTRING ((168.30257999995433 -46.53915008465904, 168.30770999995482 -46.52724008467914, 168.31617999995518 -46.52028008469066))",
+    "id": 568744,
+    "impact": "Caution",
+    "informationSource": "NZTA",
+    "journey": {
+     "id": 122,
+     "name": "SH1",
+     "startLatitude": -46.11739843403891,
+     "startLongitude": 169.16289820509056,
+     "endLatitude": -46.48997626309877,
+     "endLongitude": 168.3837775136036,
+     "time": "00:00:00"
+    },
+    "journeyLeg": {
+     "name": "Awarua to Bluff",
+     "totalLength": 19.734133646101064,
+     "sequenceNumber": 0,
+     "time": "00:00:00",
+     "effectiveSpeedLimit": 0,
+     "coverage": 0,
+     "flow": 0,
+     "freeFlowTime": 0
+    },
+    "locationArea": "SH 1 Greenhills, near the intersection with Mclauchlan Road",
+    "locations": "01S-0933/08.76-B - 01S-0933/06.34-B   HEENAN ROAD TO 50/100 KMH SIGN to RAILWAY CROSSING TO HEENAN ROAD",
+    "planned": true,
+    "region": {
+     "id": 14,
+     "name": "Southland"
+    },
+    "startDate": "2026-12-02T07:00:00+13:00",
+    "status": "Active",
+    "supplier": "Official",
+    "way": {
+     "id": 1145,
+     "name": "01S"
+    }
+   }
+  ]
+ }
+}

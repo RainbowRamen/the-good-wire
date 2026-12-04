@@ -1,0 +1,62 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     176.72428894,
+     -40.341259003
+    ]
+   },
+   "properties": {
+    "publicID": "2026p912472",
+    "time": "2026-12-04T14:45:31.238Z",
+    "depth": 13.900182723999023,
+    "magnitude": 2.352889706724114,
+    "mmi": 3,
+    "locality": "5 km south-east of Porangahau",
+    "quality": "best"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     177.555587769,
+     -37.801769257
+    ]
+   },
+   "properties": {
+    "publicID": "2026p909481",
+    "time": "2026-12-03T12:11:51.031Z",
+    "depth": 29.048219680786133,
+    "magnitude": 3.886923037974961,
+    "mmi": 4,
+    "locality": "10 km south-west of Te Kaha",
+    "quality": "best"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     176.610336304,
+     -40.296180725
+    ]
+   },
+   "properties": {
+    "publicID": "2026p908503",
+    "time": "2026-12-03T03:30:53.383Z",
+    "depth": 15.61669158935547,
+    "magnitude": 2.126788218421467,
+    "mmi": 3,
+    "locality": "Within 5 km of Porangahau",
+    "quality": "best"
+   }
+  }
+ ]
+}
