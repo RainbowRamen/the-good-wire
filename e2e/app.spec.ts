@@ -145,6 +145,20 @@ test('the weather pill opens the full forecast: now, 24 hours and 10 days', asyn
   await noSideScroll(page);
 });
 
+test('the weather page rates activities and opens each day', async ({ page }) => {
+  await page.goto('/#/weather');
+  await expect(page.getByRole('heading', { name: 'Good for getting outside' })).toBeVisible();
+  await expect(page.getByText('Cycling').first()).toBeVisible();
+  const day = page.locator('details').nth(3);
+  await day.locator('summary').click();
+  await expect(day.getByRole('heading', { name: 'Hour by hour' })).toBeVisible();
+  await expect(day.getByText('Feels like')).toBeVisible();
+  await expect(day.getByText('Gardening')).toBeVisible();
+  await day.locator('summary').press('Enter');
+  await expect(day.getByRole('heading', { name: 'Hour by hour' })).toBeHidden();
+  await noSideScroll(page);
+});
+
 test('the weather page checks, saves and sets other NZ places', async ({ page }) => {
   await page.goto('/#/weather');
   await page.getByRole('searchbox', { name: /Check another place/ }).fill('Kaiapoi');

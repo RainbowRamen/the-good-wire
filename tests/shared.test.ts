@@ -12,6 +12,8 @@ import { validateSources } from '../src/shared/sources.ts';
 import { NOW, OUTLETS, story } from './helpers.ts';
 import { parseWeather, localTime, uvWords } from '../src/app/lib/weather.ts';
 import { parsePlaces } from '../src/app/lib/placeSearch.ts';
+import { rateHour, rateActivity, rateAll } from '../src/app/lib/activity.ts';
+import type { Hour } from '../src/app/lib/weather.ts';
 import { homeTown, nearestTown, placeToTown } from '../src/shared/places.ts';
 import { openMeteoSample } from './fixtures/open-meteo.ts';
 
@@ -241,5 +243,37 @@ describe('places anywhere in NZ', () => {
     const p = { id: 'g1', name: 'Sefton', lat: -43.25, lon: 172.67, area: '' };
     expect(homeTown('woodend', null).name).toBe('Woodend');
     expect(homeTown('woodend', p).name).toBe('Sefton');
+  });
+});
+
+describe('conditions for getting outside', () => {
+  const hour = (hh: number, o: Partial<Hour> = {}): Hour => ({ time: `2026-12-06T${String(hh).padStart(2, '0')}:00`, temp: 15, feels: 15, humidity: 60,
+    code: 1, isDay: hh >= 6 && hh < 21, rain: 0, mm: 0, wind: 8, gust: 15, dir: 0, uv: 3, ...o });
+  it('a mild, still, dry hour is great for everything', () => {
+    for (const id of ['run', 'walk', 'cycle', 'garden'] as const) expect(rateHour(hour(9, { feels: 16 }), id).score).toBeGreaterThanOrEqual(8);
+  });
+  it('wind hurts cycling more than walking, and says why', () => {
+    const windy = hour(9, { wind: 32, gust: 50 });
+    expect(rateHour(windy, 'cycle').score).toBeLessThan(rateHour(windy, 'walk').score);
+    expect(rateHour(windy, 'cycle').why).toBe('Strong wind');
+  });
+  it('rain and thunderstorms make it poor', () => {
+    expect(rateHour(hour(9, { mm: 3, rain: 90 }), 'cycle').why).toBe('Rain');
+    expect(rateHour(hour(9, { code: 95 }), 'run').score).toBe(0);
+  });
+  it('finds the best two daylight hours of the day', () => {
+    const day = Array.from({ length: 24 }, (_, h) => hour(h, h === 7 || h === 8 ? { feels: 14 } : { feels: 29, uv: 9 }));
+    const r = rateActivity(day, 'run')!;
+    expect(r.best).toBe('7–9 am');
+    expect(r.word).toBe('Great');
+  });
+  it('gives nothing once the daylight is over', () => {
+    expect(rateAll([hour(22), hour(23)])).toEqual([]);
+  });
+  it('every day of the forecast has its own hours', () => {
+    const w = parseWeather(openMeteoSample(), 0);
+    expect(w.days[3].hours).toHaveLength(24);
+    expect(w.days[3].hours[0].time).toBe('2026-12-08T00:00');
+    expect(rateAll(w.days[3].hours)).toHaveLength(4);
   });
 });

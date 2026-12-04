@@ -7,7 +7,7 @@ export function openMeteoSample() {
   return {
     current: { time: '2026-12-05T14:15', temperature_2m: 17.4, apparent_temperature: 16, weather_code: 2, is_day: 1, wind_speed_10m: 14,
       wind_gusts_10m: 30, wind_direction_10m: 45, relative_humidity_2m: 62, pressure_msl: 1014.2, precipitation: 0 },
-    hourly: { time: hours, temperature_2m: H((i) => 12 + (i % 24) / 3), weather_code: H((i) => (i % 24 > 18 ? 61 : 2)), is_day: H((i) => (i % 24 >= 6 && i % 24 < 21 ? 1 : 0)),
+    hourly: { time: hours, temperature_2m: H((i) => 12 + (i % 24) / 3), apparent_temperature: H((i) => 11 + (i % 24) / 3), relative_humidity_2m: H(() => 60), weather_code: H((i) => (i % 24 > 18 ? 61 : 2)), is_day: H((i) => (i % 24 >= 6 && i % 24 < 21 ? 1 : 0)),
       precipitation_probability: H((i) => (i % 24 > 18 ? 70 : 5)), precipitation: H((i) => (i % 24 > 18 ? 1.2 : 0)), wind_speed_10m: H(() => 15),
       wind_gusts_10m: H(() => 35), wind_direction_10m: H(() => 315), uv_index: H((i) => (i % 24 === 13 ? 9 : 2)) },
     daily: { time: days, weather_code: D((i) => [2, 61, 3, 0, 1, 2, 80, 3, 0, 1][i]), temperature_2m_max: D((i) => [21, 18, 19, 23, 24, 20, 17, 19, 22, 25][i]),

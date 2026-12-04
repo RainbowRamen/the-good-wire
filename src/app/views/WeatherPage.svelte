@@ -1,7 +1,7 @@
 <script lang="ts">
   // The full weather page: now, the next 24 hours and 10 days, for the chosen town.
   // Official warnings show in the alerts banner at the top, as on every page.
-  import { getWeather, describe, windWords, compass, dayName, localTime, uvWords, type Weather } from '../lib/weather.ts';
+  import { getWeather, describe, windWords, compass, dayName, localTime, uvWords, type Weather, type Day } from '../lib/weather.ts';
   import { app, town, toast } from '../lib/state.svelte.ts';
   import { placeToTown, type Place } from '../../shared/places.ts';
   import PlaceSearch from '../components/PlaceSearch.svelte';
@@ -9,6 +9,9 @@
   import TopBar from '../components/TopBar.svelte';
   import TownPicker from '../components/TownPicker.svelte';
   import Icon from '../components/Icon.svelte';
+  import HourStrip from '../components/HourStrip.svelte';
+  import Ratings from '../components/Ratings.svelte';
+  import { rateAll } from '../lib/activity.ts';
 
   let wx = $state<Weather | null>(null);
   let failed = $state(false);
@@ -53,6 +56,21 @@
   const hi = $derived(wx ? Math.max(...wx.days.map((x) => x.max)) : 1);
   const pct = (v: number) => ((v - lo) / Math.max(1, hi - lo)) * 100;
   const r = Math.round;
+
+  // Which days in the 10-day list are opened up (by date, so it survives a refresh of the data).
+  let open = $state<Record<string, boolean>>({});
+  // The hours still to come today; on later days, all of them.
+  const thisHour = $derived(wx ? wx.now.slice(0, 13) + ':00' : '');
+  const ahead = (day: Day) => day.hours.filter((h) => h.time >= thisHour);
+  // Being outside: the rest of today, or tomorrow once today's daylight is over.
+  const outside = $derived.by(() => {
+    if (!wx) return null;
+    const rest = rateAll(ahead(wx.days[0]));
+    if (rest.length) return { when: 'Rest of today', ratings: rest };
+    return wx.days[1] ? { when: 'Tomorrow', ratings: rateAll(wx.days[1].hours) } : null;
+  });
+  const span = (xs: number[]) => (xs.length ? [Math.min(...xs), Math.max(...xs)] : [0, 0]);
+  const avg = (xs: number[]) => (xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : 0);
 </script>
 
 <TopBar title="Weather" subtitle={viewing ? `${t.name}${viewing.area ? `, ${viewing.area}` : ''}` : `${t.name} (your home spot)`} showWeather={false} showUpdated={false} />
@@ -99,42 +117,65 @@
     </dl>
   </section>
 
+  {#if outside?.ratings.length}
+    <div class="section-head"><h2>Good for getting outside</h2></div>
+    <p class="when">{outside.when}, in daylight</p>
+    <Ratings ratings={outside.ratings} />
+  {/if}
+
   <div class="section-head"><h2>Next 24 hours</h2></div>
-  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <ol class="hours" tabindex="0" aria-label="Hourly forecast, scrolls sideways">
-    {#each wx.hours as h, i (h.time)}
-      {@const hd = describe(h.code, h.isDay)}
-      <li>
-        <span class="hr">{i === 0 ? 'Now' : localTime(h.time)}</span>
-        <Icon name={hd.icon} size={24} label={hd.text} />
-        <span class="ht num">{r(h.temp)}°</span>
-        <span class="hp num" class:none={h.rain < 10}>{h.rain >= 10 ? `${h.rain}%` : '–'}</span>
-        <span class="hw num">{r(h.wind)}<span class="u">km/h</span></span>
-      </li>
-    {/each}
-  </ol>
+  <HourStrip hours={wx.hours} nowFirst label="Hourly forecast, scrolls sideways" />
   <p class="footnote">Each hour: temperature, chance of rain, and wind speed.</p>
 
   <div class="section-head"><h2>10-day forecast</h2></div>
+  <p class="footnote top">Tap a day for its hours and how good it is for getting outside.</p>
   <ul class="days">
     {#each wx.days as day, i (day.date)}
       {@const dd = describe(day.code)}
+      {@const hrs = i === 0 ? ahead(day) : day.hours}
+      {@const [fLo, fHi] = span(day.hours.map((h) => h.feels))}
       <li>
-        <div class="row">
-          <span class="dn">{dayName(day.date, i)}</span>
-          <span class="di"><Icon name={dd.icon} size={24} label={dd.text} />{#if day.rain >= 20}<span class="dr num">{day.rain}%</span>{/if}</span>
-          <span class="range">
-            <span class="lo num">{r(day.min)}°</span>
-            <span class="bar" aria-hidden="true"><span style="left:{pct(day.min)}%; right:{100 - pct(day.max)}%"></span></span>
-            <span class="hi num">{r(day.max)}°</span>
-          </span>
-        </div>
-        <p class="more">
-          <span>{dd.text}</span>
-          {#if day.mm >= 0.5}<span class="num">{day.mm.toFixed(day.mm < 10 ? 1 : 0)} mm rain</span>{/if}
-          <span class="num" class:strong={day.gust >= 60}>Gusts {r(day.gust)} km/h {compass(day.dir)}</span>
-          <span class="num">UV {r(day.uv)}</span>
-        </p>
+        <details bind:open={open[day.date]}>
+          <summary>
+            <div class="row">
+              <span class="dn">{dayName(day.date, i)}</span>
+              <span class="di"><Icon name={dd.icon} size={24} label={dd.text} />{#if day.rain >= 20}<span class="dr num">{day.rain}%</span>{/if}</span>
+              <span class="range">
+                <span class="lo num">{r(day.min)}°</span>
+                <span class="bar" aria-hidden="true"><span style="left:{pct(day.min)}%; right:{100 - pct(day.max)}%"></span></span>
+                <span class="hi num">{r(day.max)}°</span>
+              </span>
+              <span class="chev" aria-hidden="true"><Icon name="chevron-down" size={18} /></span>
+            </div>
+            <p class="more">
+              <span>{dd.text}</span>
+              {#if day.mm >= 0.5}<span class="num">{day.mm.toFixed(day.mm < 10 ? 1 : 0)} mm rain</span>{/if}
+              <span class="num" class:strong={day.gust >= 60}>Gusts {r(day.gust)} km/h {compass(day.dir)}</span>
+              <span class="num">UV {r(day.uv)}</span>
+            </p>
+          </summary>
+          {#if open[day.date]}
+            {@const rs = rateAll(hrs)}
+            <div class="detail">
+              <dl class="facts compact">
+                <div><dt>Wind</dt><dd>{windWords({ wind: day.wind, gust: day.gust, windDir: day.dir })}<span class="small num">Up to {r(day.wind)} km/h, gusts {r(day.gust)}</span></dd></div>
+                <div><dt>Rain</dt><dd class="num">{day.rain}%<span class="small num">{day.mm.toFixed(1)} mm expected</span></dd></div>
+                <div><dt>UV</dt><dd>{uvWords(day.uv)} <span class="num">({r(day.uv)})</span><span class="small">{day.uv >= 3 ? 'Sun protection needed' : 'No sun protection needed'}</span></dd></div>
+                <div><dt>Feels like</dt><dd class="num">{r(fLo)}° to {r(fHi)}°</dd></div>
+                <div><dt>Humidity</dt><dd class="num">{r(avg(day.hours.map((h) => h.humidity)))}%<span class="small">Average</span></dd></div>
+                <div><dt>Sunrise and sunset</dt><dd class="num">{localTime(day.sunrise, true)}<span class="small num">Sets {localTime(day.sunset, true)}</span></dd></div>
+              </dl>
+              {#if hrs.length}
+                <h3 class="sub-h">Hour by hour</h3>
+                <HourStrip hours={i === 0 ? hrs : hrs.filter((h) => Number(h.time.slice(11, 13)) >= 5)} compact nowFirst={i === 0} label="Hourly forecast for {dayName(day.date, i)}, scrolls sideways" />
+              {/if}
+              {#if rs.length}
+                <h3 class="sub-h">Good for getting outside</h3>
+                <Ratings ratings={rs} compact />
+              {/if}
+            </div>
+          {/if}
+        </details>
       </li>
     {/each}
   </ul>
@@ -179,21 +220,20 @@
   dd { margin: 2px 0 0; font-size: calc(17rem / 17); font-weight: 600; }
   .small { display: block; font-size: calc(14rem / 17); font-weight: 400; color: var(--label2); margin-top: 2px; }
 
-  .hours { list-style: none; margin: 0; padding: 2px 0 var(--s2); display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: thin;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
-  .hours li { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: var(--s1); padding: var(--s3) 0; background: var(--bg2); border-radius: 12px; }
-  .hours li:last-child { margin-right: 32px; }
-  .hr { font-size: calc(14rem / 17); color: var(--label2); font-weight: 600; }
-  .ht { font-size: calc(17rem / 17); font-weight: 650; }
-  .hp { font-size: calc(14rem / 17); color: var(--tint); font-weight: 600; }
-  .hp.none { color: var(--label3); }
-  .hw { font-size: calc(13rem / 17); color: var(--label2); }
-  .u { font-size: calc(13rem / 17); margin-left: 1px; }
-
   .days { list-style: none; margin: 0; padding: 0 var(--s4); background: var(--bg2); border-radius: var(--radius); }
-  .days li { padding: var(--s3) 0; border-top: 1px solid var(--sep); }
+  .days li { border-top: 1px solid var(--sep); }
+  summary { list-style: none; cursor: pointer; padding: var(--s3) 0; border-radius: 8px; }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; }
+  .chev { color: var(--label3); display: inline-flex; transition: transform 0.2s ease-out; }
+  details[open] .chev { transform: rotate(180deg); }
+  .detail { padding: 0 0 var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+  .facts.compact { margin: 0; }
+  .sub-h { margin: var(--s3) 0 0; font-size: calc(15rem / 17); font-weight: 600; }
+  .when { margin: calc(-1 * var(--s2)) 0 var(--s3); font-size: calc(15rem / 17); color: var(--label2); }
+  .footnote.top { margin: calc(-1 * var(--s2)) 0 var(--s3); }
   .days li:first-child { border-top: 0; }
-  .row { display: grid; grid-template-columns: 4.5em 4.5em 1fr; align-items: center; gap: var(--s3); }
+  .row { display: grid; grid-template-columns: 4.5em 4.5em 1fr 18px; align-items: center; gap: var(--s3); }
   .dn { font-weight: 600; }
   .di { display: inline-flex; align-items: center; gap: var(--s1); }
   .dr { font-size: calc(14rem / 17); color: var(--tint); font-weight: 600; }

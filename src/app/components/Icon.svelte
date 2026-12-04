@@ -35,6 +35,10 @@
   {:else if name === 'drizzle' || name === 'rain'}<path d="M7 15h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z"/><path d={name === 'rain' ? 'M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3' : 'M9 18v1M13 18v1M17 18v1'}/>
   {:else if name === 'snow'}<path d="M7 14h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M9 17.5v.1M12 19.5v.1M15 17.5v.1M12 16.5v.1"/>
   {:else if name === 'storm'}<path d="M7 14h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M12.5 15l-2 3.5h3l-2 3.5"/>
+  {:else if name === 'run'}<circle cx="14.5" cy="4.5" r="1.8"/><path d="M13.5 8.5l-3 5 3.5 2.5-1 5M10.5 13.5l-4.5 1M13.5 8.5l-4 .8-2 3M13.5 8.5l2 3.5h3.5"/>
+  {:else if name === 'walk'}<circle cx="12.5" cy="4.5" r="1.8"/><path d="M12 8.5l-1.5 6 2.5 2.5v4M10.5 14.5l-2.5 6.5M12 8.5l-3.5 2.5v3M12 8.5l2.5 3.5h2.5"/>
+  {:else if name === 'bike'}<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l3.5-7h6L18 16M9.5 9l3 7H6M14 6h2.5l-1 3"/>
+  {:else if name === 'garden'}<path d="M12 20.5v-8.5M12 12c0-3.8-2.8-6-7-6 0 3.8 2.8 6 7 6zM12 14.5c0-3 2.4-5 6-5 0 3-2.4 5-6 5zM6.5 20.5h11"/>
   {:else if name === 'wind'}<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h7"/>
   {:else if name === 'paper'}<path d="M5 4.5h11.5v15H6.5A1.5 1.5 0 0 1 5 18z"/><path d="M16.5 8.5H19v9.5a1.5 1.5 0 0 1-3 0"/><path d="M8 8h5.5M8 11.5h5.5M8 15h3.5"/>
   {:else if name === 'bubble'}<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5h0a2 2 0 0 1-2-2z"/>
