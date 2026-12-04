@@ -13,6 +13,7 @@ export interface Prefs {
   mutedTopics: string[];      // category ids or free words, e.g. 'sport', 'rugby'
   mutedOutlets: string[];
   interests: Topic[];         // interest topics to show
+  hidePaywalled: boolean;     // hide stories only from outlets that may need a subscription
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -25,6 +26,7 @@ export const DEFAULT_PREFS: Prefs = {
   mutedTopics: [],
   mutedOutlets: [],
   interests: ['ai', 'tech', 'maker', 'space', 'science', 'health', 'games', 'indie', 'boardgames'],
+  hidePaywalled: true,
 };
 
 export type OutletMap = Record<string, OutletInfo>;
@@ -84,9 +86,17 @@ export function rankGroups(groups: StoryGroup[], prefs: Prefs, ctx: RankContext)
     .map((x) => x.g);
 }
 
+/**
+ * Paywalls: a story covered by a free outlet always leads with the free version (see group.ts).
+ * With hidePaywalled on, a story that no free outlet covers is left out altogether.
+ */
+export function dropPaywalled(groups: StoryGroup[], prefs: Prefs): StoryGroup[] {
+  return prefs.hidePaywalled ? groups.filter((g) => g.stories.some((s) => s.paywall !== 'maybe')) : groups;
+}
+
 /** Filter, group and rank in one go. */
 export function prepare(stories: Story[], prefs: Prefs, outlets: OutletMap, ctx: RankContext): StoryGroup[] {
-  return rankGroups(groupStories(filterStories(stories, prefs, outlets)), prefs, ctx);
+  return rankGroups(dropPaywalled(groupStories(filterStories(stories, prefs, outlets)), prefs), prefs, ctx);
 }
 
 /** In calm mode, should this story's photo be hidden? */

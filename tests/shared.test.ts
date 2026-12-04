@@ -157,6 +157,21 @@ describe('personal filtering and ranking', () => {
     const r2 = prepare([localSad, ok], calm, OUTLETS, { now: NOW, localRegions: ['canterbury', 'waimakariri'] });
     expect(r2[0].lead.id).toBe('local');
   });
+  it('a story only a paywalled outlet covers is hidden by default, and shown when the setting is off', () => {
+    const paid = story({ title: 'Ashley Gorge track upgrade approved by council', outlet: 'thepress', paywall: 'maybe' });
+    const free = story({ title: 'Library opening hours extended' });
+    expect(prepare([paid, free], DEFAULT_PREFS, OUTLETS, { now: NOW }).map((g) => g.lead.id)).toEqual([free.id]);
+    expect(prepare([paid, free], { ...DEFAULT_PREFS, hidePaywalled: false }, OUTLETS, { now: NOW })).toHaveLength(2);
+  });
+  it('when a free outlet covers the same story, the free version leads and the story stays', () => {
+    const title = 'Waimakariri water main replacement finished early on Rangiora street';
+    const paid = story({ title, outlet: 'thepress', paywall: 'maybe', image: 'https://x/p.jpg' });
+    const free = story({ title, outlet: 'rnz' });
+    const r = prepare([paid, free], DEFAULT_PREFS, OUTLETS, { now: NOW });
+    expect(r).toHaveLength(1);
+    expect(r[0].lead.outlet).toBe('rnz');
+    expect(r[0].stories.map((s) => s.outlet)).toContain('thepress');
+  });
   it('reduces celebrity stories by default', () => {
     const celeb = story({ title: 'Pop star wedding photos', celeb: true });
     const news = story({ title: 'Water restrictions eased', published: NOW - 5 * 3600_000 });

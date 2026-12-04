@@ -121,8 +121,13 @@ test('removing a saved story can be undone', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Reserve Bank holds the official cash rate/ })).toBeVisible();
 });
 
-test('possible-paywall stories are labelled', async ({ page }) => {
+test('paywall-only stories are hidden by default, and shown labelled when the setting is off', async ({ page }) => {
   await page.goto('/#/nz');
+  await expect(page.getByRole('link', { name: /Press subscription story/ })).toHaveCount(0);
+  await page.goto('/#/settings');
+  await page.getByRole('switch', { name: /Hide stories that may need a subscription/ }).click();
+  await page.goto('/#/nz');
+  await expect(page.getByRole('link', { name: /Press subscription story/ })).toBeVisible();
   await expect(page.getByText(/May need subscription/).first()).toBeVisible();
 });
 

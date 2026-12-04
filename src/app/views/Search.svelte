@@ -3,7 +3,7 @@
   import { app } from '../lib/state.svelte.ts';
   import { api } from '../lib/api.ts';
   import { groupOnly } from '../lib/derive.ts';
-  import { filterStories } from '../../shared/rank.ts';
+  import { filterStories, dropPaywalled } from '../../shared/rank.ts';
   import { outlets } from '../lib/state.svelte.ts';
   import type { Story } from '../../shared/types.ts';
   import TopBar from '../components/TopBar.svelte';
@@ -28,7 +28,7 @@
       try { results = await api.search(term); } catch { results = []; } finally { busy = false; }
     }, 300);
   }
-  const groups = $derived(results ? groupOnly(filterStories(results, app.prefs, outlets)) : []);
+  const groups = $derived(results ? dropPaywalled(groupOnly(filterStories(results, app.prefs, outlets)), app.prefs) : []);
 </script>
 
 <TopBar title="Search" showUpdated={false} />

@@ -53,6 +53,10 @@
     <div class="slider"><span aria-hidden="true">Less</span><input id="good" type="range" min="0" max="1" step="0.1" bind:value={p.goodLevel} aria-valuetext={goodWords(p.goodLevel)} /><span aria-hidden="true">More</span></div>
   </div>
   <label class="row">
+    <span><strong>Hide stories that may need a subscription</strong><span class="help">When The Press or The Post is the only outlet covering a story. If a free outlet covers it too, you'll see the free one either way.</span></span>
+    <input type="checkbox" role="switch" bind:checked={p.hidePaywalled} />
+  </label>
+  <label class="row">
     <span><strong>Fewer celebrity &amp; entertainment stories</strong></span>
     <input type="checkbox" role="switch" bind:checked={p.reduceCeleb} />
   </label>
