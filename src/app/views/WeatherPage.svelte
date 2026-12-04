@@ -1,0 +1,160 @@
+<script lang="ts">
+  // The full weather page: now, the next 24 hours and 10 days, for the chosen town.
+  // Official warnings show in the alerts banner at the top, as on every page.
+  import { getWeather, describe, windWords, compass, dayName, localTime, uvWords, type Weather } from '../lib/weather.ts';
+  import { town } from '../lib/state.svelte.ts';
+  import { clock } from '../lib/format.ts';
+  import TopBar from '../components/TopBar.svelte';
+  import TownPicker from '../components/TownPicker.svelte';
+  import Icon from '../components/Icon.svelte';
+
+  let wx = $state<Weather | null>(null);
+  let failed = $state(false);
+  let attempt = $state(0);
+  const t = $derived(town());
+
+  $effect(() => {
+    const current = t;
+    void attempt;
+    failed = false;
+    getWeather(current).then((w) => (wx = w)).catch(() => (failed = true));
+  });
+
+  const d = $derived(wx ? describe(wx.code, wx.isDay) : null);
+  const today = $derived(wx?.days[0]);
+  // The 10-day temperature range, for the bars.
+  const lo = $derived(wx ? Math.min(...wx.days.map((x) => x.min)) : 0);
+  const hi = $derived(wx ? Math.max(...wx.days.map((x) => x.max)) : 1);
+  const pct = (v: number) => ((v - lo) / Math.max(1, hi - lo)) * 100;
+  const r = Math.round;
+</script>
+
+<TopBar title="Weather" subtitle={t.name} showWeather={false} showUpdated={false} />
+
+{#if failed}
+  <div class="empty" role="alert">Weather is unavailable right now. <button class="link" onclick={() => attempt++}>Try again</button></div>
+{:else if !wx || !d || !today}
+  <p class="empty" aria-busy="true">Loading the forecast…</p>
+{:else}
+  <section class="now card" aria-label="Weather now in {t.name}">
+    <div class="main">
+      <Icon name={d.icon} size={56} />
+      <div>
+        <p class="temp num">{r(wx.temp)}°</p>
+        <p class="desc">{d.text}</p>
+        <p class="sub">Feels like <span class="num">{r(wx.feels)}°</span>. High <span class="num">{r(today.max)}°</span>, low <span class="num">{r(today.min)}°</span></p>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Wind</dt><dd>{windWords(wx)}<span class="small num">{r(wx.wind)} km/h, gusts {r(wx.gust)}</span></dd></div>
+      <div><dt>Rain today</dt><dd class="num">{today.rain}%<span class="small num">{today.mm.toFixed(1)} mm expected</span></dd></div>
+      <div><dt>UV today</dt><dd>{uvWords(today.uv)} <span class="num">({r(today.uv)})</span><span class="small">{today.uv >= 3 ? 'Sun protection needed' : 'No sun protection needed'}</span></dd></div>
+      <div><dt>Humidity</dt><dd class="num">{r(wx.humidity)}%</dd></div>
+      <div><dt>Sunrise</dt><dd class="num">{localTime(today.sunrise, true)}</dd></div>
+      <div><dt>Sunset</dt><dd class="num">{localTime(today.sunset, true)}</dd></div>
+      <div><dt>Pressure</dt><dd class="num">{r(wx.pressure)} hPa</dd></div>
+    </dl>
+  </section>
+
+  <div class="section-head"><h2>Next 24 hours</h2></div>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <ol class="hours" tabindex="0" aria-label="Hourly forecast, scrolls sideways">
+    {#each wx.hours as h, i (h.time)}
+      {@const hd = describe(h.code, h.isDay)}
+      <li>
+        <span class="hr">{i === 0 ? 'Now' : localTime(h.time)}</span>
+        <Icon name={hd.icon} size={24} label={hd.text} />
+        <span class="ht num">{r(h.temp)}°</span>
+        <span class="hp num" class:none={h.rain < 10}>{h.rain >= 10 ? `${h.rain}%` : '–'}</span>
+        <span class="hw num">{r(h.wind)}<span class="u">km/h</span></span>
+      </li>
+    {/each}
+  </ol>
+  <p class="footnote">Each hour: temperature, chance of rain, and wind speed.</p>
+
+  <div class="section-head"><h2>10-day forecast</h2></div>
+  <ul class="days">
+    {#each wx.days as day, i (day.date)}
+      {@const dd = describe(day.code)}
+      <li>
+        <div class="row">
+          <span class="dn">{dayName(day.date, i)}</span>
+          <span class="di"><Icon name={dd.icon} size={24} label={dd.text} />{#if day.rain >= 20}<span class="dr num">{day.rain}%</span>{/if}</span>
+          <span class="range">
+            <span class="lo num">{r(day.min)}°</span>
+            <span class="bar" aria-hidden="true"><span style="left:{pct(day.min)}%; right:{100 - pct(day.max)}%"></span></span>
+            <span class="hi num">{r(day.max)}°</span>
+          </span>
+        </div>
+        <p class="more">
+          <span>{dd.text}</span>
+          {#if day.mm >= 0.5}<span class="num">{day.mm.toFixed(day.mm < 10 ? 1 : 0)} mm rain</span>{/if}
+          <span class="num" class:strong={day.gust >= 60}>Gusts {r(day.gust)} km/h {compass(day.dir)}</span>
+          <span class="num">UV {r(day.uv)}</span>
+        </p>
+      </li>
+    {/each}
+  </ul>
+
+  <div class="section-head"><h2>More from official sources</h2></div>
+  <ul class="links card">
+    <li><a href="https://www.metservice.com/warnings/home" target="_blank" rel="noopener noreferrer"><span>MetService warnings and watches</span><Icon name="external" size={16} /></a></li>
+    <li><a href="https://www.metservice.com/maps-radar/rain-radar/all-new-zealand" target="_blank" rel="noopener noreferrer"><span>MetService rain radar</span><Icon name="external" size={16} /></a></li>
+    <li><a href="https://www.checkitsalright.nz/" target="_blank" rel="noopener noreferrer"><span>Fire danger and restrictions</span><Icon name="external" size={16} /></a></li>
+  </ul>
+
+  <h2 class="group-label">Town</h2>
+  <TownPicker id="weather-town" />
+
+  <p class="footnote end">
+    Forecast updated <span class="num">{clock(wx.fetched)}</span>. Weather: <a class="inline" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> (CC BY 4.0).
+    Not an official warning service: severe weather warnings come from MetService and show at the top of the app.
+  </p>
+{/if}
+
+<style>
+  .now { margin-top: var(--s2); padding: var(--s4); }
+  .main { display: flex; align-items: center; gap: var(--s4); }
+  .main p { margin: 0; }
+  .temp { font-size: calc(56rem / 17); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+  .desc { font-size: calc(19rem / 17); font-weight: 600; margin-top: var(--s1) !important; }
+  .sub { font-size: calc(15rem / 17); color: var(--label2); margin-top: 2px !important; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s2); margin: var(--s4) 0 0; }
+  .facts div { background: var(--card); border-radius: 12px; padding: var(--s3); }
+  dt { font-size: calc(14rem / 17); color: var(--label2); font-weight: 500; }
+  dd { margin: 2px 0 0; font-size: calc(17rem / 17); font-weight: 600; }
+  .small { display: block; font-size: calc(14rem / 17); font-weight: 400; color: var(--label2); margin-top: 2px; }
+
+  .hours { list-style: none; margin: 0; padding: 2px 0 var(--s2); display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: thin;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  .hours li { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: var(--s1); padding: var(--s3) 0; background: var(--bg2); border-radius: 12px; }
+  .hours li:last-child { margin-right: 32px; }
+  .hr { font-size: calc(14rem / 17); color: var(--label2); font-weight: 600; }
+  .ht { font-size: calc(17rem / 17); font-weight: 650; }
+  .hp { font-size: calc(14rem / 17); color: var(--tint); font-weight: 600; }
+  .hp.none { color: var(--label3); }
+  .hw { font-size: calc(13rem / 17); color: var(--label2); }
+  .u { font-size: calc(13rem / 17); margin-left: 1px; }
+
+  .days { list-style: none; margin: 0; padding: 0 var(--s4); background: var(--bg2); border-radius: var(--radius); }
+  .days li { padding: var(--s3) 0; border-top: 1px solid var(--sep); }
+  .days li:first-child { border-top: 0; }
+  .row { display: grid; grid-template-columns: 4.5em 4.5em 1fr; align-items: center; gap: var(--s3); }
+  .dn { font-weight: 600; }
+  .di { display: inline-flex; align-items: center; gap: var(--s1); }
+  .dr { font-size: calc(14rem / 17); color: var(--tint); font-weight: 600; }
+  .range { display: grid; grid-template-columns: 2.6em 1fr 2.6em; align-items: center; gap: var(--s2); }
+  .lo { color: var(--label2); text-align: right; }
+  .hi { font-weight: 650; }
+  .bar { position: relative; height: 6px; border-radius: 3px; background: var(--bg3); }
+  .bar span { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(to right, var(--tint), var(--orange-line)); }
+  .more { display: flex; flex-wrap: wrap; gap: 2px var(--s3); margin: var(--s1) 0 0; font-size: calc(14rem / 17); color: var(--label2); }
+  .strong { color: var(--orange); font-weight: 600; }
+
+  .links { list-style: none; margin: 0; padding: 0 var(--s4); }
+  .links a { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); min-height: 48px; border-top: 1px solid var(--sep); }
+  .links li:first-child a { border-top: 0; }
+  .links a :global(svg) { color: var(--label3); flex: none; }
+  .end { margin: var(--s6) 0 var(--s2); line-height: 1.5; }
+  @media (min-width: 1100px) { .now, .days, .links { max-width: 760px; } }
+</style>

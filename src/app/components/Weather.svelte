@@ -7,7 +7,6 @@
   let { mode = 'pill' }: { mode?: 'pill' | 'card' } = $props();
   let wx = $state<Weather | null>(null);
   let failed = $state(false);
-  let open = $state(false);
   const t = $derived(town());
 
   $effect(() => {
@@ -20,7 +19,7 @@
 
 {#if mode === 'pill'}
   <div class="pill-wrap">
-    <button class="pill" onclick={() => (open = !open)} aria-expanded={open} aria-label={wx && d ? `Weather in ${t.name}: ${Math.round(wx.temp)} degrees, ${d.text}, ${windWords(wx)}. Show forecast.` : `Weather in ${t.name}`}>
+    <a class="pill" href="#/weather" aria-label={wx && d ? `Weather in ${t.name}: ${Math.round(wx.temp)} degrees, ${d.text}, ${windWords(wx)}. Open the full forecast.` : `Weather in ${t.name}. Open the full forecast.`}>
       {#if wx && d}
         <Icon name={d.icon} size={18} />
         <span class="town">{t.name}</span>
@@ -31,10 +30,7 @@
       {:else}
         <span class="town">{t.name}</span><span class="wind">…</span>
       {/if}
-    </button>
-    {#if open && wx}
-      <div class="pop">{@render forecast(wx)}</div>
-    {/if}
+    </a>
   </div>
 {:else}
   <section class="card wx-card" aria-label="Weather in {t.name}">
@@ -59,7 +55,7 @@
 
 {#snippet forecast(w: Weather)}
   <ol class="days">
-    {#each w.days as day, i (day.date)}
+    {#each w.days.slice(0, 4) as day, i (day.date)}
       {@const dd = describe(day.code)}
       <li>
         <span class="dn">{dayName(day.date, i)}</span>
@@ -70,6 +66,7 @@
       </li>
     {/each}
   </ol>
+  <a class="full link" href="#/weather">Full forecast: 24 hours and 10 days</a>
   <p class="credit">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> (CC BY 4.0)</p>
 {/snippet}
 
@@ -80,14 +77,13 @@
   .wind { color: var(--label2); overflow: hidden; text-overflow: ellipsis; }
   /* Too tight for the wind words on phones: temperature only. */
   @media (max-width: 420px) { .wind { display: none; } }
-  .pop { position: absolute; right: 0; top: 44px; z-index: 30; width: 300px; max-width: calc(100vw - 32px); background: var(--card); border: 1px solid var(--sep); border-radius: var(--radius); padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .full { margin-top: 4px; }
   .k { font-size: calc(15rem / 17); font-weight: 600; color: var(--label2); margin-bottom: 8px; }
   .now { display: flex; gap: 12px; align-items: center; }
   .temp { font-size: calc(40rem / 17); font-weight: 700; line-height: 1; }
   .desc { font-size: calc(14rem / 17); color: var(--label2); margin-top: 4px; }
   .days { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .days li { display: flex; flex-direction: column; align-items: center; gap: 3px; background: var(--card); border-radius: 10px; padding: 8px 2px; font-size: calc(13rem / 17); }
-  .pop .days li { background: var(--bg2); }
   .dn { color: var(--label2); font-weight: 600; }
   .hi { font-size: calc(16rem / 17); font-weight: 650; }
   .lo { color: var(--label3); }

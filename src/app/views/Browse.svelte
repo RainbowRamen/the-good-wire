@@ -10,6 +10,7 @@
     { href: 'australia', title: 'Australia', sub: 'Main stories from across the Tasman' },
     { href: 'world', title: 'World', sub: 'Major headlines and interesting reads' },
     { href: 'good', title: 'Good news', sub: 'Uplifting stories' },
+    { href: 'weather', title: 'Weather', sub: 'Next 24 hours and 10 days for your town' },
     { href: 'sources', title: 'Sources & leans', sub: 'Every outlet, its lean and why' },
   ];
 </script>

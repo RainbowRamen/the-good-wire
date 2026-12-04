@@ -10,7 +10,7 @@
   let { title, subtitle = '', back = '', showWeather = true, showUpdated = true }:
     { title: string; subtitle?: string; back?: string; showWeather?: boolean; showUpdated?: boolean } = $props();
   // On desktop the sidebar already shows these pages, so Back is left out there.
-  const SIDEBAR = ['today', 'local', 'nz', 'opinion', 'interests', 'australia', 'world', 'good', 'saved', 'settings', 'sources'];
+  const SIDEBAR = ['today', 'local', 'nz', 'opinion', 'interests', 'australia', 'world', 'good', 'weather', 'saved', 'settings', 'sources'];
   const inSidebar = $derived(SIDEBAR.includes(app.route.split('?')[0]));
 </script>
 

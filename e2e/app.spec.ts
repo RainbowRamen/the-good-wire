@@ -1,5 +1,6 @@
 // End-to-end checks of the app in a real browser, at phone (390px) and desktop (1440px) widths.
 // The server is replaced with made-up stories so the tests never touch real news sites.
+import { openMeteoSample } from '../tests/fixtures/open-meteo.ts';
 import { test, expect, type Page } from '@playwright/test';
 import type { Alert, Story } from '../src/shared/types.ts';
 
@@ -74,10 +75,7 @@ async function mockApi(page: Page, opts: { alerts?: Alert[] } = {}) {
     return route.fulfill({ status: 404, json: { error: 'not found' } });
   });
   // Weather comes straight from Open-Meteo in the browser; answer it here too.
-  await page.route('https://api.open-meteo.com/**', (route) => route.fulfill({ json: {
-    current: { temperature_2m: 17.4, apparent_temperature: 16, weather_code: 2, is_day: 1, wind_speed_10m: 14, wind_gusts_10m: 30, wind_direction_10m: 45 },
-    daily: { time: ['2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08'], weather_code: [2, 61, 3, 0], temperature_2m_max: [21, 18, 19, 23], temperature_2m_min: [9, 11, 10, 8], precipitation_probability_max: [10, 80, 30, 0] },
-  } }));
+  await page.route('https://api.open-meteo.com/**', (route) => route.fulfill({ json: openMeteoSample() }));
   // Skip the first-run welcome card unless a test wants it.
   await page.addInitScript(() => { if (!sessionStorage.getItem('keep-welcome')) localStorage.setItem('gw.welcomed', 'true'); });
 }
@@ -131,8 +129,21 @@ test('paywall-only stories are hidden by default, and shown labelled when the se
   await expect(page.getByText(/May need subscription/).first()).toBeVisible();
 });
 
+test('the weather pill opens the full forecast: now, 24 hours and 10 days', async ({ page }) => {
+  await page.goto('/#/today');
+  await page.getByRole('link', { name: /Open the full forecast|Full forecast/ }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/#\/weather/);
+  await expect(page.getByRole('heading', { name: 'Weather', level: 1 })).toBeVisible();
+  await expect(page.getByText('Next 24 hours')).toBeVisible();
+  await expect(page.locator('.hours li')).toHaveCount(24);
+  await expect(page.locator('.days li')).toHaveCount(10);
+  await expect(page.getByText('Very high (9)')).toBeVisible();
+  await expect(page.getByText('5:43 am')).toBeVisible();
+  await noSideScroll(page);
+});
+
 test('every page loads without sideways scrolling', async ({ page }) => {
-  for (const r of ['today', 'local', 'browse', 'nz', 'opinion', 'interests', 'australia', 'world', 'good', 'saved', 'search', 'settings', 'sources', 'feeds']) {
+  for (const r of ['weather', 'today', 'local', 'browse', 'nz', 'opinion', 'interests', 'australia', 'world', 'good', 'saved', 'search', 'settings', 'sources', 'feeds']) {
     await page.goto('/#/' + r);
     await expect(page.locator('main h1').first()).toBeVisible();
     await noSideScroll(page);

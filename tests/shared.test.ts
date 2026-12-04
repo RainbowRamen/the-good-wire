@@ -10,6 +10,8 @@ import { buildDigest, digestOpenByDefault } from '../src/shared/digest.ts';
 import { pointInPolygon, distanceKm } from '../src/shared/geo.ts';
 import { validateSources } from '../src/shared/sources.ts';
 import { NOW, OUTLETS, story } from './helpers.ts';
+import { parseWeather, localTime, uvWords } from '../src/app/lib/weather.ts';
+import { openMeteoSample } from './fixtures/open-meteo.ts';
 
 describe('sources.yaml', () => {
   it('is valid', () => {
@@ -200,4 +202,21 @@ describe('geo', () => {
     expect(pointInPolygon(-45.87, 170.5, ring)).toBe(false);
   });
   it('measures distance', () => expect(distanceKm(-43.32, 172.66, -43.53, 172.64)).toBeGreaterThan(20));
+});
+
+describe('weather', () => {
+  it('reads the next 24 hours from this hour, and 10 days', () => {
+    const w = parseWeather(openMeteoSample(), 0);
+    expect(w.hours).toHaveLength(24);
+    expect(w.hours[0].time).toBe('2026-12-05T14:00');
+    expect(w.days).toHaveLength(10);
+    expect(w.days[1]).toMatchObject({ rain: 80, mm: 12.4, sunrise: '2026-12-06T05:43' });
+    expect(w.humidity).toBe(62);
+  });
+  it('formats local times and UV in plain words', () => {
+    expect(localTime('2026-12-05T14:00')).toBe('2 pm');
+    expect(localTime('2026-12-05T00:00')).toBe('12 am');
+    expect(localTime('2026-12-05T05:43', true)).toBe('5:43 am');
+    expect([uvWords(1), uvWords(4), uvWords(7), uvWords(9.4), uvWords(12)]).toEqual(['Low', 'Moderate', 'High', 'Very high', 'Extreme']);
+  });
 });

@@ -12,6 +12,7 @@
   import Settings from './views/Settings.svelte';
   import Sources from './views/Sources.svelte';
   import Feeds from './views/Feeds.svelte';
+  import WeatherPage from './views/WeatherPage.svelte';
   import StorySheet from './components/StorySheet.svelte';
   import Weather from './components/Weather.svelte';
   import GoodRow from './components/GoodRow.svelte';
@@ -54,9 +55,9 @@
   const SIDE = [
     { r: 'today', label: 'Today', icon: 'today' }, { r: 'local', label: 'Local', icon: 'local' }, { r: 'nz', label: 'New Zealand', icon: 'paper' },
     { r: 'opinion', label: 'Opinion', icon: 'bubble' }, { r: 'interests', label: 'Interests', icon: 'spark' }, { r: 'australia', label: 'Australia', icon: 'compass' },
-    { r: 'world', label: 'World', icon: 'globe' }, { r: 'good', label: 'Good news', icon: 'leaf' },
+    { r: 'world', label: 'World', icon: 'globe' }, { r: 'good', label: 'Good news', icon: 'leaf' }, { r: 'weather', label: 'Weather', icon: 'partly' },
   ];
-  const browseRoutes = ['browse', 'nz', 'opinion', 'interests', 'australia', 'world', 'good', 'sources'];
+  const browseRoutes = ['browse', 'nz', 'opinion', 'interests', 'australia', 'world', 'good', 'sources', 'weather'];
   const activeTab = $derived(browseRoutes.includes(route) ? 'browse' : ['settings', 'feeds'].includes(route) ? '' : route);
 
   // Right-hand column on desktop. On Today it leaves out what the digest already shows.
@@ -109,12 +110,13 @@
     {:else if route === 'settings'}<Settings />
     {:else if route === 'sources'}<Sources />
     {:else if route === 'feeds'}<Feeds />
+    {:else if route === 'weather'}<WeatherPage />
     {:else}<Today wide={desktop} />{/if}
   </main>
 
   {#if desktop}
     <aside class="rail" aria-label="Weather, alerts and good news" bind:this={rail}>
-      <Weather mode="card" />
+      {#if route !== 'weather'}<Weather mode="card" />{/if}
       <section class="card roads">
         <div class="k">Roads &amp; alerts near you</div>
         {#if nearby.length === 0}
