@@ -369,7 +369,8 @@ outlets:
     lean: unrated
     lean_basis: "Not rated"
     lean_note: "Pacific news programme and website. No independent rating."
-    enabled: true
+    enabled: false
+    permission: "Blocks requests from GitHub's servers (HTTP 403, Dec 2026). Switched off; ask permission or find another way before turning back on."
     feeds:
       - { url: "https://tpplus.co.nz/feed/", section: nz, cap: 10 }
 
@@ -577,7 +578,7 @@ outlets:
       feeds: [ { url: "https://hackaday.com/blog/feed/", section: interests, topic: maker, cap: 10 } ] }
   - { id: raspberrypi, name: Raspberry Pi, homepage: "https://www.raspberrypi.com/news/", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Company news blog; not politically rated.", enabled: true,
       feeds: [ { url: "https://www.raspberrypi.com/news/feed/", section: interests, topic: maker, cap: 5 } ] }
-  - { id: cnx, name: CNX Software, homepage: "https://www.cnx-software.com", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Embedded electronics news; not politically rated.", enabled: true,
+  - { id: cnx, name: CNX Software, homepage: "https://www.cnx-software.com", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "Embedded electronics news; not politically rated.", enabled: false, permission: "Blocks requests from GitHub's servers (HTTP 403, Dec 2026). Switched off.",
       feeds: [ { url: "https://www.cnx-software.com/feed/", section: interests, topic: maker, cap: 6 } ] }
   - { id: 3dprint, name: 3DPrint.com, homepage: "https://3dprint.com", region: world, type: tech, paywall: free, lean: unrated, lean_basis: "Not rated", lean_note: "3D printing trade news; not politically rated.", enabled: true,
       feeds: [ { url: "https://3dprint.com/feed/", section: interests, topic: maker, cap: 6 } ] }
