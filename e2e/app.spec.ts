@@ -76,6 +76,9 @@ async function mockApi(page: Page, opts: { alerts?: Alert[] } = {}) {
   });
   // Weather comes straight from Open-Meteo in the browser; answer it here too.
   await page.route('https://api.open-meteo.com/**', (route) => route.fulfill({ json: openMeteoSample() }));
+  await page.route('https://geocoding-api.open-meteo.com/**', (route) => route.fulfill({ json: { results: [
+    { id: 2186280, name: 'Kaiapoi', latitude: -43.3833, longitude: 172.65, country_code: 'NZ', admin1: 'Canterbury', admin2: 'Waimakariri District' },
+  ] } }));
   // Skip the first-run welcome card unless a test wants it.
   await page.addInitScript(() => { if (!sessionStorage.getItem('keep-welcome')) localStorage.setItem('gw.welcomed', 'true'); });
 }
@@ -139,6 +142,21 @@ test('the weather pill opens the full forecast: now, 24 hours and 10 days', asyn
   await expect(page.locator('.days li')).toHaveCount(10);
   await expect(page.getByText('Very high (9)')).toBeVisible();
   await expect(page.getByText('5:43 am')).toBeVisible();
+  await noSideScroll(page);
+});
+
+test('the weather page checks, saves and sets other NZ places', async ({ page }) => {
+  await page.goto('/#/weather');
+  await page.getByRole('searchbox', { name: /Check another place/ }).fill('Kaiapoi');
+  await page.getByRole('button', { name: /Kaiapoi/ }).click();
+  await expect(page.getByText('Kaiapoi, Waimakariri District, Canterbury')).toBeVisible();
+  await page.getByRole('button', { name: 'Save to my places' }).click();
+  await expect(page.getByRole('button', { name: 'Remove Kaiapoi from your places' })).toBeVisible();
+  await page.getByRole('button', { name: 'Make this my home spot' }).click();
+  await expect(page.getByText('Kaiapoi (your home spot)')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Kaiapoi (your home spot)')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove Kaiapoi from your places' })).toBeVisible();
   await noSideScroll(page);
 });
 

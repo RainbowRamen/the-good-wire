@@ -2,12 +2,12 @@
 import type { Story } from '../../shared/types.ts';
 import { prepare, type Prefs, type RankContext } from '../../shared/rank.ts';
 import { groupStories, type StoryGroup } from '../../shared/group.ts';
-import { findTown } from '../../shared/places.ts';
+import { homeTown } from '../../shared/places.ts';
 import { buildDigest } from '../../shared/digest.ts';
 import { outlets } from './state.svelte.ts';
 
 export function ctxFor(prefs: Prefs): RankContext {
-  const t = findTown(prefs.town);
+  const t = homeTown(prefs.town, prefs.homePlace);
   return { now: Date.now(), localRegions: [t.region, t.district] };
 }
 
@@ -16,7 +16,7 @@ export function rank(stories: Story[], prefs: Prefs, extra: Partial<RankContext>
 }
 
 export function localGroups(stories: Story[], prefs: Prefs): StoryGroup[] {
-  const t = findTown(prefs.town);
+  const t = homeTown(prefs.town, prefs.homePlace);
   return rank(stories, prefs, { boost: [t.district] });
 }
 

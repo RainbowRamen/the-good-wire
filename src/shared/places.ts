@@ -1,6 +1,7 @@
 // New Zealand towns (for the region picker, weather and alerts) and place-name
 // tagging (to find local stories). Coordinates are approximate town centres.
 import { fold } from './text.ts';
+import { distanceKm } from './geo.ts';
 
 export interface Town {
   id: string;
@@ -125,6 +126,27 @@ export const DEFAULT_TOWN = 'woodend';
 
 export function findTown(id: string | undefined | null): Town {
   return TOWNS.find((t) => t.id === id) ?? TOWNS.find((t) => t.id === DEFAULT_TOWN)!;
+}
+
+/** Any NZ place found by search (not just the towns above). */
+export interface Place { id: string; name: string; lat: number; lon: number; area: string }
+
+/** The listed town nearest a point (for its region and district: local news and alerts). */
+export function nearestTown(lat: number, lon: number): Town {
+  let best = TOWNS[0], d = Infinity;
+  for (const t of TOWNS) { const k = distanceKm(lat, lon, t.lat, t.lon); if (k < d) { d = k; best = t; } }
+  return best;
+}
+
+/** A searched place as a Town: its own name and spot, with the nearest listed town's region and district. */
+export function placeToTown(p: Place): Town {
+  const n = nearestTown(p.lat, p.lon);
+  return { id: p.id, name: p.name, lat: p.lat, lon: p.lon, region: n.region, district: n.district };
+}
+
+/** This person's home spot: a searched place if they chose one, otherwise a listed town. */
+export function homeTown(town: string, homePlace: Place | null | undefined): Town {
+  return homePlace ? placeToTown(homePlace) : findTown(town);
 }
 
 /** Town names that are also common words or famous people/places elsewhere. */

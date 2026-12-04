@@ -2,7 +2,9 @@
   // The full weather page: now, the next 24 hours and 10 days, for the chosen town.
   // Official warnings show in the alerts banner at the top, as on every page.
   import { getWeather, describe, windWords, compass, dayName, localTime, uvWords, type Weather } from '../lib/weather.ts';
-  import { town } from '../lib/state.svelte.ts';
+  import { app, town, toast } from '../lib/state.svelte.ts';
+  import { placeToTown, type Place } from '../../shared/places.ts';
+  import PlaceSearch from '../components/PlaceSearch.svelte';
   import { clock } from '../lib/format.ts';
   import TopBar from '../components/TopBar.svelte';
   import TownPicker from '../components/TownPicker.svelte';
@@ -11,13 +13,37 @@
   let wx = $state<Weather | null>(null);
   let failed = $state(false);
   let attempt = $state(0);
-  const t = $derived(town());
+  const home = $derived(town());
+  // Which place is showing: your home spot (null), or one you saved or searched for.
+  let viewing = $state<Place | null>(null);
+  const t = $derived(viewing ? placeToTown(viewing) : home);
+  const saved = $derived(app.prefs.places);
+  const isSaved = (p: Place) => saved.some((x) => x.id === p.id);
+
+  function show(p: Place | null) { viewing = p; wx = null; }
+  function savePlace(p: Place) {
+    if (!isSaved(p)) app.prefs.places.push($state.snapshot(p) as Place);
+    toast(`${p.name} saved to your places`);
+  }
+  function removePlace(p: Place) {
+    const i = app.prefs.places.findIndex((x) => x.id === p.id);
+    if (i < 0) return;
+    const [gone] = app.prefs.places.splice(i, 1);
+    if (viewing?.id === p.id) show(null);
+    toast(`${p.name} removed`, () => app.prefs.places.splice(Math.min(i, app.prefs.places.length), 0, gone));
+  }
+  function makeHome(p: Place) {
+    app.prefs.homePlace = $state.snapshot(p) as Place;
+    show(null);
+    toast(`${p.name} is now your home spot`);
+  }
 
   $effect(() => {
     const current = t;
     void attempt;
     failed = false;
-    getWeather(current).then((w) => (wx = w)).catch(() => (failed = true));
+    // Ignore a slow answer for a place you've already moved away from.
+    getWeather(current).then((w) => { if (t.id === current.id) wx = w; }).catch(() => { if (t.id === current.id) failed = true; });
   });
 
   const d = $derived(wx ? describe(wx.code, wx.isDay) : null);
@@ -29,7 +55,24 @@
   const r = Math.round;
 </script>
 
-<TopBar title="Weather" subtitle={t.name} showWeather={false} showUpdated={false} />
+<TopBar title="Weather" subtitle={viewing ? `${t.name}${viewing.area ? `, ${viewing.area}` : ''}` : `${t.name} (your home spot)`} showWeather={false} showUpdated={false} />
+
+<div class="places" role="group" aria-label="Choose a place">
+  <button class="chip" aria-pressed={!viewing} onclick={() => show(null)}><Icon name="local" size={16} />{home.name}</button>
+  {#each saved as p (p.id)}
+    <span class="saved-chip">
+      <button class="chip" aria-pressed={viewing?.id === p.id} onclick={() => show(p)}>{p.name}</button>
+      <button class="rm" onclick={() => removePlace(p)} aria-label="Remove {p.name} from your places"><Icon name="close" size={14} /></button>
+    </span>
+  {/each}
+</div>
+<PlaceSearch id="weather-place" label="Check another place in NZ" onpick={show} />
+{#if viewing}
+  <div class="actions">
+    {#if !isSaved(viewing)}<button class="act" onclick={() => viewing && savePlace(viewing)}>Save to my places</button>{/if}
+    <button class="act" onclick={() => viewing && makeHome(viewing)}>Make this my home spot</button>
+  </div>
+{/if}
 
 {#if failed}
   <div class="empty" role="alert">Weather is unavailable right now. <button class="link" onclick={() => attempt++}>Try again</button></div>
@@ -103,7 +146,8 @@
     <li><a href="https://www.checkitsalright.nz/" target="_blank" rel="noopener noreferrer"><span>Fire danger and restrictions</span><Icon name="external" size={16} /></a></li>
   </ul>
 
-  <h2 class="group-label">Town</h2>
+  <h2 class="group-label">Your home spot</h2>
+  <p class="footnote">Sets the weather on every page, local news and alerts. Saved on this device only.</p>
   <TownPicker id="weather-town" />
 
   <p class="footnote end">
@@ -113,7 +157,17 @@
 {/if}
 
 <style>
-  .now { margin-top: var(--s2); padding: var(--s4); }
+  .places { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s2) 0 var(--s3); }
+  .places .chip { gap: 6px; }
+  .saved-chip { display: inline-flex; align-items: center; }
+  .saved-chip .chip { border-top-right-radius: 0; border-bottom-right-radius: 0; padding-right: 10px; }
+  .rm { min-height: 36px; width: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--sep); border-left: 0;
+    border-radius: 0 999px 999px 0; background: var(--card); color: var(--label2); position: relative; }
+  .rm::after { content: ''; position: absolute; inset: -4px 0; }
+  .rm:hover { color: var(--red); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+  .act { min-height: 44px; padding: 0 var(--s4); border-radius: 12px; background: var(--tint-bg); color: var(--tint); font-weight: 600; font-size: calc(15rem / 17); }
+  .now { margin-top: var(--s4); padding: var(--s4); }
   .main { display: flex; align-items: center; gap: var(--s4); }
   .main p { margin: 0; }
   .temp { font-size: calc(56rem / 17); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }

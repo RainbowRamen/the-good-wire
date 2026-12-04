@@ -2,7 +2,7 @@
 import { DEFAULT_PREFS, type OutletMap, type Prefs } from '../../shared/rank.ts';
 import type { Alert, OutletInfo, StatusInfo, Story } from '../../shared/types.ts';
 import gen from '../../shared/sources.generated.json';
-import { findTown } from '../../shared/places.ts';
+import { homeTown } from '../../shared/places.ts';
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -51,7 +51,7 @@ export function go(route: string) {
   location.hash = '#/' + route;
 }
 
-export const town = () => findTown(app.prefs.town);
+export const town = () => homeTown(app.prefs.town, app.prefs.homePlace);
 
 export function isSaved(id: string) {
   return app.saved.some((s) => s.story.id === id);

@@ -2,6 +2,7 @@
 import type { Lean, OutletInfo, OutletRegion, Story, Topic, Category } from './types.ts';
 import { groupStories, type StoryGroup } from './group.ts';
 import { fold } from './text.ts';
+import type { Place } from './places.ts';
 
 export interface Prefs {
   town: string;
@@ -14,6 +15,8 @@ export interface Prefs {
   mutedOutlets: string[];
   interests: Topic[];         // interest topics to show
   hidePaywalled: boolean;     // hide stories only from outlets that may need a subscription
+  homePlace: Place | null;    // a searched place as the home spot (overrides town)
+  places: Place[];            // other places saved on the Weather page
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -27,6 +30,8 @@ export const DEFAULT_PREFS: Prefs = {
   mutedOutlets: [],
   interests: ['ai', 'tech', 'maker', 'space', 'science', 'health', 'games', 'indie', 'boardgames'],
   hidePaywalled: true,
+  homePlace: null,
+  places: [],
 };
 
 export type OutletMap = Record<string, OutletInfo>;

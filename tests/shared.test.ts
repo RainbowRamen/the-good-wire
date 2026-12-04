@@ -11,6 +11,8 @@ import { pointInPolygon, distanceKm } from '../src/shared/geo.ts';
 import { validateSources } from '../src/shared/sources.ts';
 import { NOW, OUTLETS, story } from './helpers.ts';
 import { parseWeather, localTime, uvWords } from '../src/app/lib/weather.ts';
+import { parsePlaces } from '../src/app/lib/placeSearch.ts';
+import { homeTown, nearestTown, placeToTown } from '../src/shared/places.ts';
 import { openMeteoSample } from './fixtures/open-meteo.ts';
 
 describe('sources.yaml', () => {
@@ -218,5 +220,26 @@ describe('weather', () => {
     expect(localTime('2026-12-05T00:00')).toBe('12 am');
     expect(localTime('2026-12-05T05:43', true)).toBe('5:43 am');
     expect([uvWords(1), uvWords(4), uvWords(7), uvWords(9.4), uvWords(12)]).toEqual(['Low', 'Moderate', 'High', 'Very high', 'Extreme']);
+  });
+});
+
+describe('places anywhere in NZ', () => {
+  it('reads place search results, NZ only, with a helpful area', () => {
+    const out = parsePlaces({ results: [
+      { id: 2186280, name: 'Kaiapoi', latitude: -43.3833, longitude: 172.65, country_code: 'NZ', admin1: 'Canterbury', admin2: 'Waimakariri District' },
+      { id: 1, name: 'Kaiapoi', latitude: 10, longitude: 10, country_code: 'AU', admin1: 'Nowhere' },
+    ] });
+    expect(out).toEqual([{ id: 'g2186280', name: 'Kaiapoi', lat: -43.383, lon: 172.65, area: 'Waimakariri District, Canterbury' }]);
+    expect(parsePlaces({})).toEqual([]);
+  });
+  it('a searched place takes its region from the nearest listed town', () => {
+    const p = { id: 'g1', name: 'Sefton', lat: -43.25, lon: 172.67, area: 'Canterbury' };
+    expect(nearestTown(p.lat, p.lon).region).toBe('canterbury');
+    expect(placeToTown(p)).toMatchObject({ id: 'g1', name: 'Sefton', lat: -43.25, region: 'canterbury' });
+  });
+  it('home is the searched place if chosen, otherwise the listed town', () => {
+    const p = { id: 'g1', name: 'Sefton', lat: -43.25, lon: 172.67, area: '' };
+    expect(homeTown('woodend', null).name).toBe('Woodend');
+    expect(homeTown('woodend', p).name).toBe('Sefton');
   });
 });
